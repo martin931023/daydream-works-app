@@ -13,6 +13,10 @@ const password = "DaydreamDemo!1";
 const browser = await chromium.launch();
 
 async function shot(page, name) {
+  await page.evaluate(() => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) active.blur();
+  });
   const file = path.join(outDir, name);
   await page.screenshot({ path: file, fullPage: false });
   fs.copyFileSync(file, path.join(artifactDir, name));

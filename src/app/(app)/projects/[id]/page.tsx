@@ -133,7 +133,7 @@ async function TasksTab({
           {tasks.map((task) => (
             <a key={task.id} className="row" href={`/tasks/${task.id}`}>
               <div>
-                <strong>{task.title}</strong>
+                <strong className="title">{task.title}</strong>
                 <p className="meta clamp">
                   {task.owner.name}
                   {task.latestUpdate?.note ? ` · ${task.latestUpdate.note}` : ""}

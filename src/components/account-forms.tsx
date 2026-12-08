@@ -258,7 +258,7 @@ export function NotificationList({
             window.location.href = item.taskId ? `/tasks/${item.taskId}` : item.projectId ? `/projects/${item.projectId}` : "/notifications";
           }}
         >
-          <strong>{item.title}</strong>
+          <strong className="title">{item.title}</strong>
           <div>{item.body}</div>
           <div className="meta">{new Date(item.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Kuala_Lumpur" })}</div>
         </button>

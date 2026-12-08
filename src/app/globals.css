@@ -58,6 +58,7 @@ h2 { font-size: 15px; }
 h3, .title { font-size: 15.5px; line-height: 1.3; letter-spacing: -0.015em; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
+:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 .app { display: grid; grid-template-columns: var(--sidebar) 1fr; min-height: 100vh; }
@@ -113,7 +114,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .side-user .role { color: #f2c58c; }
 .side-links { margin-top: 6px; display: flex; gap: 12px; align-items: center; }
 .side-links a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
-.sidebar .btn-quiet { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.sidebar .btn-quiet {
+  color: var(--accent-ink);
+  text-decoration: none;
+  padding: 0;
+  min-height: 0;
+  font-size: 15px;
+  font-weight: 400;
+}
 
 .main { min-width: 0; }
 .topbar {
@@ -252,6 +260,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn-secondary { background: var(--btn2-bg); color: var(--btn2-ink); }
 .btn-danger { background: #f1d2b6; color: #7a2800; }
 .btn-quiet {
+  appearance: none;
+  border: 0;
+  box-shadow: none;
   background: transparent;
   color: var(--ink);
   min-height: 44px;
@@ -315,11 +326,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
   min-height: 48px;
   display: flex;
   align-items: center;
-  font-family: var(--hfont);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 12.5px;
+  width: fit-content;
+  padding: 0 16px;
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: var(--bfont);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
 }
 .filter-body { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 8px 0 14px; }

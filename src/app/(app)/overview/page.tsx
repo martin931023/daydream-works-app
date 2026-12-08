@@ -35,7 +35,7 @@ export default async function OverviewPage() {
             {data.overdue.map((task) => (
               <a key={task.id} className="row" href={`/tasks/${task.id}`}>
                 <div>
-                  <strong>{task.title}</strong>
+                  <strong className="title">{task.title}</strong>
                   <p className="meta">{task.project.name} · {task.ownerName}</p>
                 </div>
                 <div className="row-side">
@@ -53,7 +53,7 @@ export default async function OverviewPage() {
           <div className="stack">
             {data.blocked.map((blocker) => (
               <a key={blocker.id} className="card" href={`/tasks/${blocker.task.id}`}>
-                <strong>{blocker.task.title}</strong>
+                <strong className="title">{blocker.task.title}</strong>
                 <p>{blocker.reason}</p>
                 <p className="meta">
                   {blocker.task.project.name} · {blocker.raisedBy}
@@ -71,7 +71,7 @@ export default async function OverviewPage() {
             {data.awaitingReview.map((task) => (
               <a key={task.id} className="row" href={`/tasks/${task.id}`}>
                 <div>
-                  <strong>{task.title}</strong>
+                  <strong className="title">{task.title}</strong>
                   <p className="meta">{task.project.name} · {task.ownerName}{task.reviewerName ? ` · Reviewer: ${task.reviewerName}` : ""}</p>
                 </div>
                 <StatusPill status="NEEDS_REVIEW" />

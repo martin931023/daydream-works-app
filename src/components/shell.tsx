@@ -23,9 +23,11 @@ export function Shell({
         <MainNav showOverview={showOverview} variant="side" />
         <div className="side-user">
           <strong>{user.name}</strong>
-          <div className="muted">{labelRole(user.role)}</div>
-          <a href="/settings">Account</a>
-          <LogoutButton />
+          <div className="role">{labelRole(user.role)}</div>
+          <div className="side-links">
+            <a href="/settings">Account</a>
+            <LogoutButton />
+          </div>
         </div>
       </aside>
       <div className="main">

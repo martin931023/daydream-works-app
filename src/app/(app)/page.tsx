@@ -69,10 +69,11 @@ export default async function MyWorkPage({
           <a className="btn btn-quiet" href="/">Clear</a>
         </form>
       </details>
-      <Group testId="section-overdue" title="Overdue" tasks={work.overdue} empty={null} />
+      <Group testId="section-overdue" title="Overdue" tone="sec-overdue" tasks={work.overdue} empty={null} />
       <Group
         testId="section-today"
         title="Today"
+        tone="sec-today"
         tasks={work.dueToday}
         empty={
           <Empty
@@ -82,9 +83,9 @@ export default async function MyWorkPage({
           />
         }
       />
-      <Group testId="section-upcoming" title="Upcoming" tasks={work.upcoming} empty={null} />
+      <Group testId="section-upcoming" title="Upcoming" tone="sec-upcoming" tasks={work.upcoming} empty={null} />
       {query.status === "DONE" ? (
-        <Group testId="section-done" title="Done" tasks={work.done} empty={<p className="muted">No done tasks match.</p>} />
+        <Group testId="section-done" title="Done" tone="sec-updates" tasks={work.done} empty={<p className="muted">No done tasks match.</p>} />
       ) : null}
     </div>
   );
@@ -93,31 +94,33 @@ export default async function MyWorkPage({
 function Group({
   testId,
   title,
+  tone,
   tasks,
   empty,
 }: {
   testId: string;
   title: string;
+  tone: string;
   tasks: Awaited<ReturnType<typeof getMyWork>>["dueToday"];
   empty: React.ReactNode;
 }) {
   if (tasks.length === 0 && !empty) return null;
   return (
-    <section className="section" data-testid={testId}>
+    <section className={`section ${tone}`} data-testid={testId}>
       <h2>{title}</h2>
       {tasks.length === 0 ? empty : (
         <div className="stack">
           {tasks.map((task) => (
             <a key={task.id} className="card task-card" href={`/tasks/${task.id}`} data-testid="task-card">
               <div className="card-top">
-                <h3>{task.title}</h3>
+                <h3 className="title">{task.title}</h3>
                 <StatusPill status={task.status} />
               </div>
-              <p className="meta">{task.project.name}</p>
+              <p className="proj">{task.project.name}</p>
               <div className="card-foot">
                 <Due due={task.dueDate} status={task.status} />
                 {task.blocked ? <span className="pill pill-blocked">Blocked</span> : null}
-                {task.priority === "HIGH" ? <span className="pill">High priority</span> : null}
+                {task.priority === "HIGH" ? <span className="pill pill-prio">High priority</span> : null}
               </div>
             </a>
           ))}

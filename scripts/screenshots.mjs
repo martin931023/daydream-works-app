@@ -9,12 +9,18 @@ fs.mkdirSync(outDir, { recursive: true });
 fs.mkdirSync(artifactDir, { recursive: true });
 
 const password = "DaydreamDemo!1";
-const aina = "aina.designer@daydream.demo";
-const lina = "lina.pm@daydream.demo";
 
 const browser = await chromium.launch();
 
+async function shot(page, name) {
+  const file = path.join(outDir, name);
+  await page.screenshot({ path: file, fullPage: false });
+  fs.copyFileSync(file, path.join(artifactDir, name));
+  console.log(name);
+}
+
 async function login(page, email) {
+  await page.context().clearCookies();
   await page.goto(`${base}/login`);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
@@ -22,42 +28,37 @@ async function login(page, email) {
   await page.getByRole("heading", { name: "My work" }).waitFor();
 }
 
-async function save(page, name, fullPage = true) {
-  const file = path.join(outDir, name);
-  await page.screenshot({ path: file, fullPage });
-  fs.copyFileSync(file, path.join(artifactDir, name));
-  console.log(name);
+for (const [width, height, suffix] of [
+  [1440, 1100, "desktop"],
+  [390, 1400, "mobile"],
+]) {
+  const context = await browser.newContext({ viewport: { width, height } });
+  const page = await context.newPage();
+  await page.goto(`${base}/login`);
+  await page.getByRole("heading", { name: "Sign in" }).waitFor();
+  await shot(page, `login-${suffix}.png`);
+
+  await login(page, "aina.designer@daydream.demo");
+  await shot(page, `my-work-${suffix}.png`);
+
+  await login(page, "amelia.admin@daydream.demo");
+  await page.goto(`${base}/overview`);
+  await page.getByRole("heading", { name: "Overview" }).waitFor();
+  await shot(page, `overview-${suffix}.png`);
+
+  await page.goto(`${base}/projects`);
+  await page.getByRole("link", { name: /Pavilion Boutique Fit-out/ }).click();
+  await page.getByRole("heading", { name: /Pavilion Boutique Fit-out/ }).waitFor();
+  await shot(page, `project-tasks-${suffix}.png`);
+  await page.getByTestId("tab-files").click();
+  await page.getByText("Approved for production").first().waitFor();
+  await shot(page, `project-files-${suffix}.png`);
+
+  await login(page, "lina.pm@daydream.demo");
+  await page.goto(`${base}/notifications`);
+  await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor();
+  await shot(page, `notifications-${suffix}.png`);
+  await context.close();
 }
-
-const desktop = await browser.newContext({ viewport: { width: 1440, height: 1100 } });
-const desk = await desktop.newPage();
-await login(desk, aina);
-await save(desk, "my-work-desktop.png");
-
-const mobile = await browser.newContext({ viewport: { width: 390, height: 1500 } });
-const phone = await mobile.newPage();
-await login(phone, aina);
-await save(phone, "my-work-mobile.png", false);
-const taskHref = await phone.getByRole("link", { name: /Floor finish schedule/ }).getAttribute("href");
-await phone.setViewportSize({ width: 390, height: 1100 });
-await phone.goto(`${base}${taskHref}`);
-await phone.getByRole("button", { name: "Update progress" }).click();
-await phone.getByTestId("update-note").fill("Tile laid in the entrance. Edge sample still to come.");
-await phone.getByTestId("update-form").evaluate((node) => node.scrollIntoView({ block: "start" }));
-await save(phone, "quick-update-mobile.png", false);
-
-await desk.getByRole("button", { name: "Sign out" }).click();
-await desk.waitForURL(/\/login/);
-await login(desk, lina);
-await desk.getByRole("link", { name: "Projects" }).first().click();
-await desk.getByRole("link", { name: /Pavilion Boutique Fit-out/ }).click();
-await desk.getByRole("heading", { name: /Pavilion Boutique Fit-out/ }).waitFor();
-await save(desk, "project-tasks.png");
-await desk.getByTestId("tab-files").click();
-await desk.getByText("Approved for production").first().waitFor();
-await save(desk, "project-files.png");
-await desk.goto(`${base}/overview`);
-await desk.getByRole("heading", { name: "Overview" }).waitFor();
-await save(desk, "overview.png");
 
 await browser.close();

@@ -28,7 +28,7 @@ export default async function OverviewPage() {
           </p>
         </div>
       </div>
-      <section className="section" data-testid="overview-overdue">
+      <section className="section sec-overdue" data-testid="overview-overdue">
         <h2>Overdue tasks</h2>
         {data.overdue.length === 0 ? <p className="muted">Nothing overdue.</p> : (
           <div className="stack">
@@ -47,7 +47,7 @@ export default async function OverviewPage() {
           </div>
         )}
       </section>
-      <section className="section" data-testid="overview-blocked">
+      <section className="section sec-today" data-testid="overview-blocked">
         <h2>Blocked — help needed</h2>
         {data.blocked.length === 0 ? <p className="muted">Nobody is blocked.</p> : (
           <div className="stack">
@@ -64,7 +64,7 @@ export default async function OverviewPage() {
           </div>
         )}
       </section>
-      <section className="section" data-testid="overview-review">
+      <section className="section sec-review" data-testid="overview-review">
         <h2>Awaiting review</h2>
         {data.awaitingReview.length === 0 ? <p className="muted">Nothing waiting for review.</p> : (
           <div className="stack">
@@ -80,12 +80,12 @@ export default async function OverviewPage() {
           </div>
         )}
       </section>
-      <section className="section" data-testid="overview-milestones">
+      <section className="section sec-milestones" data-testid="overview-milestones">
         <h2>Upcoming milestones</h2>
         {data.milestones.length === 0 ? <p className="muted">No milestones in the next 60 days.</p> : (
           <div className="stack">
             {data.milestones.map((milestone) => (
-              <a key={milestone.id} className="row" href={`/projects/${milestone.project.id}?tab=info`}>
+              <a key={milestone.id} className="ms" href={`/projects/${milestone.project.id}?tab=info`}>
                 <strong>{milestone.title}</strong>
                 <span>{milestone.project.name} · {formatDisplayDate(milestone.date)}</span>
               </a>
@@ -93,12 +93,12 @@ export default async function OverviewPage() {
           </div>
         )}
       </section>
-      <section className="section" data-testid="overview-updates">
+      <section className="section sec-updates" data-testid="overview-updates">
         <h2>Recent team updates</h2>
         {data.updates.length === 0 ? <p className="muted">No updates yet.</p> : (
           <div className="history">
             {data.updates.map((item) => (
-              <article key={item.id} className="history-item" data-testid="overview-update">
+              <article key={item.id} className="upd" data-testid="overview-update">
                 <p>
                   <a href={item.taskId ? `/tasks/${item.taskId}` : `/projects/${item.project.id}`}>{item.summary}</a>
                 </p>

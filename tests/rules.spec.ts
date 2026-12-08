@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { addDays, klToday } from "../src/lib/dates";
+import { MAX_FILE_BYTES } from "../src/lib/files/limits";
 import {
   createProject,
   createTask,
@@ -183,12 +184,29 @@ test("updates need a note or a file, and bad files are rejected", async ({ page 
       file: {
         name: "big.pdf",
         mimeType: "application/pdf",
-        buffer: Buffer.alloc(20 * 1024 * 1024 + 1, 1),
+        buffer: Buffer.alloc(MAX_FILE_BYTES + 1, 1),
       },
     },
   });
   expect(tooBig.status()).toBe(400);
-  expect((await tooBig.json()).error).toMatch(/20 MB/);
+  expect((await tooBig.json()).error).toMatch(/100 MB/);
+
+  const aboveOldLimit = 25 * 1024 * 1024;
+  const accepted = await page.request.post(`/api/projects/${project.id}/files`, {
+    multipart: {
+      category: "DRAWINGS_ARTWORK",
+      title: "Large drawing",
+      file: {
+        name: "large-drawing.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.alloc(aboveOldLimit, 2),
+      },
+    },
+  });
+  expect(accepted.ok()).toBeTruthy();
+  const saved = await accepted.json();
+  expect(saved.revision.sizeBytes).toBe(aboveOldLimit);
+  expect(saved.revision.originalName).toBe("large-drawing.pdf");
 });
 
 test("overdue notifications are created once per task and due date", async ({ page }) => {

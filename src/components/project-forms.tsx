@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { FILE_TOO_LARGE_MESSAGE, MAX_FILE_LABEL, fileTooLarge } from "@/lib/files/limits";
 import { ApiError, send } from "./api";
 import { labelRole, labelState, labelType } from "./display";
 
@@ -411,8 +412,13 @@ export function FileUploadForm({ projectId }: { projectId: string }) {
       onSubmit={async (event) => {
         event.preventDefault();
         setError(null);
-        setPending(true);
         const form = event.currentTarget;
+        const chosen = new FormData(form).getAll("file").filter((item): item is File => item instanceof File);
+        if (chosen.some((file) => fileTooLarge(file.size))) {
+          setError(FILE_TOO_LARGE_MESSAGE);
+          return;
+        }
+        setPending(true);
         try {
           await send(`/api/projects/${projectId}/files`, { body: new FormData(form) });
           form.reset();
@@ -437,7 +443,11 @@ export function FileUploadForm({ projectId }: { projectId: string }) {
       </label>
       <label className="field"><span>Title</span><input name="title" placeholder="Optional" /></label>
       <label className="field"><span>Note</span><input name="note" placeholder="Optional" /></label>
-      <label className="field"><span>File</span><input name="file" type="file" required /></label>
+      <label className="field">
+        <span>File</span>
+        <input name="file" type="file" required />
+      </label>
+      <p className="muted">Maximum size is {MAX_FILE_LABEL}.</p>
       <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Uploading…" : "Upload file"}</button>
     </form>
   );
@@ -452,8 +462,13 @@ export function RevisionForm({ documentId }: { documentId: string }) {
       onSubmit={async (event) => {
         event.preventDefault();
         setError(null);
-        setPending(true);
         const form = event.currentTarget;
+        const chosen = new FormData(form).getAll("file").filter((item): item is File => item instanceof File);
+        if (chosen.some((file) => fileTooLarge(file.size))) {
+          setError(FILE_TOO_LARGE_MESSAGE);
+          return;
+        }
+        setPending(true);
         try {
           await send(`/api/documents/${documentId}/revisions`, { body: new FormData(form) });
           form.reset();
@@ -467,6 +482,7 @@ export function RevisionForm({ documentId }: { documentId: string }) {
     >
       {error ? <p className="banner error" role="alert">{error}</p> : null}
       <label className="field"><span>New revision</span><input name="file" type="file" required /></label>
+      <p className="muted">Maximum size is {MAX_FILE_LABEL}.</p>
       <label className="field"><span>Note</span><input name="note" placeholder="Optional" /></label>
       <button className="btn btn-secondary" type="submit" disabled={pending}>
         {pending ? "Uploading…" : "Upload new revision"}

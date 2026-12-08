@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { FILE_TOO_LARGE_MESSAGE, MAX_FILE_LABEL, fileTooLarge } from "@/lib/files/limits";
 import { ApiError, send } from "./api";
 import { labelPriority } from "./display";
 
@@ -123,9 +124,13 @@ function UpdateForm({ taskId, reviewRequired }: { taskId: string; reviewRequired
         const form = event.currentTarget;
         const data = new FormData(form);
         const note = String(data.get("note") || "").trim();
-        const files = data.getAll("file").filter((item) => item instanceof File && item.size > 0);
+        const files = data.getAll("file").filter((item): item is File => item instanceof File && item.size > 0);
         if (!note && files.length === 0) {
           setError("Add a note or a file so the team knows what changed.");
+          return;
+        }
+        if (files.some((file) => fileTooLarge(file.size))) {
+          setError(FILE_TOO_LARGE_MESSAGE);
           return;
         }
         setPending(true);
@@ -148,6 +153,7 @@ function UpdateForm({ taskId, reviewRequired }: { taskId: string; reviewRequired
         <span>What changed?</span>
         <textarea name="note" data-testid="update-note" placeholder="For example: sample board sent to the PM." />
       </label>
+      <p className="muted">Maximum size is {MAX_FILE_LABEL}.</p>
       <div className="actions">
         <label className="file-btn">
           Add a photo

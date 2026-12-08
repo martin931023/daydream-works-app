@@ -1,7 +1,8 @@
 import path from "path";
 import { AppError } from "../errors";
+import { FILE_TOO_LARGE_MESSAGE, MAX_FILE_BYTES } from "./limits";
 
-export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+export { MAX_FILE_BYTES } from "./limits";
 
 const EXTENSION_MIME: Record<string, string> = {
   jpg: "image/jpeg",
@@ -45,7 +46,7 @@ export function validateUpload(input: { data: Buffer; filename: string; mimeType
     throw new AppError(400, "That file is empty.");
   }
   if (input.data.length > MAX_FILE_BYTES) {
-    throw new AppError(400, "This file is too large. The maximum size is 20 MB.");
+    throw new AppError(400, FILE_TOO_LARGE_MESSAGE);
   }
   const extension = originalName.includes(".")
     ? originalName.slice(originalName.lastIndexOf(".") + 1).toLowerCase()

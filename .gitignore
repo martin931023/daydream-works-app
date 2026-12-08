@@ -1,0 +1,17 @@
+node_modules
+.next
+.env
+.env.local
+storage
+storage-test
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-wal
+prisma/*.db-shm
+prisma/schema.runtime.prisma
+test-results
+playwright-report
+blob-report
+playwright/.cache
+*.tsbuildinfo
+.DS_Store

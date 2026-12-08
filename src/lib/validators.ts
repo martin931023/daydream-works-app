@@ -1,0 +1,219 @@
+import { z } from "zod";
+import { isValidDateOnly } from "./dates";
+import { FILE_CATEGORIES, PRIORITIES, PROJECT_STATES, PROJECT_TYPES, ROLES, TASK_STATUSES } from "./labels";
+
+const dateOnly = z
+  .string()
+  .refine(isValidDateOnly, "Enter a real date.");
+
+const optionalDate = z
+  .string()
+  .optional()
+  .transform((value) => {
+    const trimmed = value?.trim() ?? "";
+    return trimmed.length ? trimmed : undefined;
+  })
+  .refine((value) => value === undefined || isValidDateOnly(value), "Enter a real date.");
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .max(max)
+    .optional()
+    .transform((value) => {
+      const trimmed = value?.trim() ?? "";
+      return trimmed.length ? trimmed : undefined;
+    });
+
+export const loginSchema = z.object({
+  email: z.string().trim().email("Enter a valid email.").transform((value) => value.toLowerCase()),
+  password: z.string().min(1, "Enter your password."),
+});
+
+export const inviteSchema = z.object({
+  email: z.string().trim().email("Enter a valid email.").transform((value) => value.toLowerCase()),
+  name: z.string().trim().min(1, "Enter their name.").max(80, "Name is too long."),
+  role: z.enum(ROLES, { message: "Choose a role." }),
+});
+
+export const acceptInviteSchema = z.object({
+  token: z.string().min(20, "This invite link is not valid."),
+  password: z.string().min(10, "Use at least 10 characters."),
+});
+
+export const profileSchema = z
+  .object({
+    name: z.string().trim().min(1, "Enter your name.").max(80).optional(),
+    currentPassword: z.string().optional(),
+    newPassword: z.string().optional(),
+  })
+  .superRefine((value, ctx) => {
+    const next = value.newPassword?.trim() ?? "";
+    const current = value.currentPassword ?? "";
+    if (!next && !value.name) {
+      ctx.addIssue({ code: "custom", message: "Nothing to update.", path: ["name"] });
+    }
+    if (next && next.length < 10) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Use at least 10 characters.",
+        path: ["newPassword"],
+      });
+    }
+    if (next && !current) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Enter your current password.",
+        path: ["currentPassword"],
+      });
+    }
+  });
+
+export const createProjectSchema = z.object({
+  name: z.string().trim().min(1, "Enter a project name.").max(140, "Project name is too long."),
+  projectManagerId: z.string().min(1, "Choose a project manager."),
+  code: optionalText(40),
+  clientName: optionalText(140),
+  siteAddress: optionalText(300),
+  type: z.enum(PROJECT_TYPES).optional(),
+  brief: optionalText(5000),
+  targetCompletionDate: optionalDate,
+  teamMemberIds: z.array(z.string()).optional(),
+});
+
+const clearableText = (max: number) =>
+  z
+    .string()
+    .max(max)
+    .nullish()
+    .transform((value) => {
+      if (value === undefined || value === null) return undefined;
+      const trimmed = value.trim();
+      return trimmed.length ? trimmed : null;
+    });
+
+export const updateProjectSchema = z.object({
+  name: z.string().trim().min(1, "Enter a project name.").max(140).optional(),
+  projectManagerId: z.string().min(1).optional(),
+  code: clearableText(40),
+  clientName: clearableText(140),
+  siteAddress: clearableText(300),
+  type: z.enum(PROJECT_TYPES).optional(),
+  brief: clearableText(5000),
+  targetCompletionDate: z
+    .string()
+    .nullish()
+    .transform((value) => {
+      if (value === undefined || value === null) return undefined;
+      const trimmed = value.trim();
+      return trimmed.length ? trimmed : null;
+    })
+    .refine((value) => value === undefined || value === null || isValidDateOnly(value), "Enter a real date."),
+  state: z.enum(PROJECT_STATES).optional(),
+});
+
+export const memberSchema = z.object({
+  userId: z.string().min(1, "Choose a person."),
+});
+
+export const milestoneSchema = z.object({
+  title: z.string().trim().min(1, "Enter a milestone name.").max(120),
+  date: dateOnly,
+});
+
+export const createTaskSchema = z.object({
+  projectId: z.string().min(1),
+  title: z.string().trim().min(1, "Enter a task title.").max(160, "Title is too long."),
+  ownerId: z.string().min(1, "Choose one accountable owner."),
+  dueDate: dateOnly,
+  description: optionalText(5000),
+  checklist: z.array(z.string().trim().min(1).max(200)).max(30).optional(),
+  priority: z.enum(PRIORITIES).optional(),
+  reviewRequired: z.boolean().optional(),
+  reviewerId: z
+    .preprocess((value) => (typeof value === "string" && value.trim() === "" ? undefined : value), z.string().optional()),
+});
+
+export const updateTaskSchema = z.object({
+  title: z.string().trim().min(1, "Enter a task title.").max(160).optional(),
+  description: optionalText(5000),
+  ownerId: z.string().min(1).optional(),
+  dueDate: dateOnly.optional(),
+  priority: z.enum(PRIORITIES).optional(),
+  reviewRequired: z.boolean().optional(),
+  reviewerId: z.string().nullable().optional(),
+  newChecklistItem: z.string().trim().min(1).max(200).optional(),
+});
+
+export const checklistSchema = z.object({
+  done: z.boolean(),
+});
+
+export const submitSchema = z.object({
+  note: optionalText(2000),
+});
+
+export const blockSchema = z.object({
+  reason: z.string().trim().min(3, "Say what is stopping you.").max(1000),
+  helpFrom: optionalText(200),
+});
+
+export const resolveBlockerSchema = z.object({
+  note: optionalText(1000),
+});
+
+export const reviewSchema = z
+  .object({
+    decision: z.enum(["approve", "changes"]),
+    comment: optionalText(2000),
+  })
+  .superRefine((value, ctx) => {
+    if (value.decision === "changes" && !value.comment) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Add a comment so they know what to change.",
+        path: ["comment"],
+      });
+    }
+  });
+
+export const progressFieldsSchema = z.object({
+  note: z.string().optional(),
+  status: z.enum(["", ...TASK_STATUSES]).optional(),
+});
+
+function emptyToUndefined(value: unknown) {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === "string" && value.trim() === "") return undefined;
+  return value;
+}
+
+export const taskQuerySchema = z.object({
+  projectId: z.preprocess(emptyToUndefined, z.string().optional()),
+  ownerId: z.preprocess(emptyToUndefined, z.string().optional()),
+  status: z.preprocess(emptyToUndefined, z.enum(TASK_STATUSES).optional()),
+  overdue: z.preprocess(emptyToUndefined, z.enum(["1", "0"]).optional()),
+  blocked: z.preprocess(emptyToUndefined, z.enum(["1", "0"]).optional()),
+  q: z.preprocess(emptyToUndefined, z.string().optional()),
+  mine: z.preprocess(emptyToUndefined, z.enum(["1"]).optional()),
+});
+
+export const newDocumentFieldsSchema = z.object({
+  category: z.enum(FILE_CATEGORIES, { message: "Choose a file category." }),
+  title: z.string().optional(),
+  note: z.string().optional(),
+  taskId: z.string().optional(),
+});
+
+export const revisionFieldsSchema = z.object({
+  note: z.string().optional(),
+});
+
+export const searchQuerySchema = z.object({
+  q: z.string().trim().min(2, "Type at least 2 characters."),
+});
+
+export function blankToNull(value: string | null | undefined): string | null {
+  const trimmed = value?.trim() ?? "";
+  return trimmed.length ? trimmed : null;
+}

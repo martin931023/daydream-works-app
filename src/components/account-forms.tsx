@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { ApiError, send } from "./api";
 import { labelRole } from "./display";
 
-export function LogoutButton() {
+export function LogoutButton({ className = "btn-quiet" }: { className?: string }) {
   const [pending, setPending] = useState(false);
   return (
     <button
       type="button"
-      className="btn-quiet"
+      className={className}
       disabled={pending}
       onClick={async () => {
         setPending(true);

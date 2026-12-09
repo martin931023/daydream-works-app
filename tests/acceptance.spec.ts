@@ -218,3 +218,13 @@ test("data and files are still there after refresh and sign-in", async ({ page }
   expect(file.ok()).toBeTruthy();
   expect(Buffer.from(await file.body()).equals(png)).toBe(true);
 });
+
+test("a phone user can sign out from the account page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loginPage(page, users.member1.email);
+  await page.goto("/settings");
+  await expect(page.getByRole("heading", { name: "Account", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL(/\/login/);
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+});

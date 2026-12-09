@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { ProfileForm } from "@/components/account-forms";
+import { LogoutButton, ProfileForm } from "@/components/account-forms";
 import { labelRole } from "@/components/display";
 
 export const metadata = { title: "Account" };
@@ -17,6 +17,7 @@ export default async function SettingsPage() {
       </div>
       <ProfileForm name={user.name} />
       {user.role === "ADMIN" ? <a className="btn btn-secondary" href="/people">People and invites</a> : null}
+      <LogoutButton className="btn btn-secondary" />
     </div>
   );
 }

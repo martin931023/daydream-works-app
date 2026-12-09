@@ -89,13 +89,13 @@ export default async function SchedulePage({
         <a className="btn btn-quiet" href={`/schedule?view=${schedule.view}`}>Clear</a>
       </form>
 
-      <div className="schedule-board" data-testid="schedule-grid">
+      <div className={`schedule-board${schedule.view === "week" ? " is-week" : ""}`} data-testid="schedule-grid">
         <table>
           <thead>
             <tr>
               <th>Person</th>
               {schedule.days.map((day) => (
-                <th key={day.date} className={day.isToday ? "is-today" : undefined}>{day.label}</th>
+                <th key={day.date} className={day.isToday ? "is-today" : undefined}>{day.shortLabel}</th>
               ))}
             </tr>
           </thead>

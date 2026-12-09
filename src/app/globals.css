@@ -363,17 +363,27 @@ details > summary { cursor: pointer; }
 
 .content > .schedule-page { max-width: none; }
 .schedule-board { overflow-x: auto; }
-.schedule-board table { border-collapse: separate; border-spacing: 8px; width: 100%; }
+.schedule-board table { border-collapse: separate; border-spacing: 6px; width: max-content; min-width: 100%; }
 .schedule-board th, .schedule-board td {
   background: var(--surface);
   border-radius: 6px;
-  padding: 8px;
+  padding: 6px;
   vertical-align: top;
   text-align: left;
   font-weight: 500;
 }
-.schedule-board thead th { background: transparent; color: var(--muted); font-family: var(--bfont); font-size: 13px; font-weight: 600; }
-.schedule-board tbody th { min-width: 140px; }
+.schedule-board thead th { background: var(--bg); color: var(--muted); font-family: var(--bfont); font-size: 12px; font-weight: 600; }
+.schedule-board thead th:first-child,
+.schedule-board tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 108px;
+  width: 108px;
+}
+.schedule-board tbody th { background: var(--surface); }
+.schedule-board thead th:first-child { z-index: 3; background: var(--bg); }
+.bell { display: none; flex: none; }
 .schedule-board .is-today { color: var(--accent); }
 .day-cell { display: flex; flex-direction: column; gap: 6px; min-width: 128px; }
 .leave-block { background: var(--accent-soft); color: var(--ink); border-radius: 4px; padding: 8px; }
@@ -391,6 +401,17 @@ details > summary { cursor: pointer; }
 .pill-inline { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .day-board { display: none; }
 
+@media (min-width: 1024px) {
+  .schedule-board.is-week { overflow-x: clip; }
+  .schedule-board.is-week table { table-layout: fixed; width: 100%; min-width: 0; border-spacing: 4px; }
+  .schedule-board.is-week thead th:first-child,
+  .schedule-board.is-week tbody th { width: 88px; min-width: 0; }
+  .schedule-board.is-week th,
+  .schedule-board.is-week td { padding: 4px 3px; }
+  .schedule-board.is-week thead th { font-size: 11px; }
+  .schedule-board.is-week .day-cell { min-width: 0; }
+}
+
 @media (min-width: 801px) {
   details.filters > summary { display: none; }
   details.filters:not([open]) > .filter-body,
@@ -404,6 +425,7 @@ details > summary { cursor: pointer; }
   .mobile-mark { display: block; }
   .search { display: none; }
   .notify-word { display: none; }
+  .bell { display: block; }
   .topbar { padding: 12px 14px; gap: 8px; }
   .top-links { margin-left: auto; gap: 6px; }
   .icon-link { padding: 0 12px; min-height: 42px; font-size: 14px; }

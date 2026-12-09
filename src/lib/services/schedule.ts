@@ -273,6 +273,7 @@ export async function getSchedule(
     days: days.map((date) => ({
       date,
       label: `${weekdayShort(date)} ${formatDisplayDate(date)}`,
+      shortLabel: `${weekdayShort(date)} ${date.slice(8)}`,
       isToday: date === today,
     })),
     people: [...byPerson.values()],

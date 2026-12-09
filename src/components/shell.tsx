@@ -1,5 +1,7 @@
 import type { SessionUser } from "@/lib/auth";
 import { LogoutButton } from "./account-forms";
+import { DoneToast } from "./done-toast";
+import { Flower } from "./flower";
 import { labelRole } from "./display";
 import { MainNav } from "./nav";
 
@@ -17,8 +19,11 @@ export function Shell({
     <div className="app">
       <aside className="sidebar">
         <a className="wordmark" href="/">
-          Daydream
-          <span>Works</span>
+          <Flower />
+          <span className="mark-name">
+            Daydream
+            <span>Works</span>
+          </span>
         </a>
         <MainNav showOverview={showOverview} variant="side" />
         <div className="side-user">
@@ -32,7 +37,7 @@ export function Shell({
       </aside>
       <div className="main">
         <header className="topbar">
-          <a className="mobile-mark" href="/">Daydream</a>
+          <a className="mobile-mark" href="/"><Flower small onCream />Daydream</a>
           <form className="search" action="/search" role="search">
             <input name="q" type="search" placeholder="Search tasks, projects, files" aria-label="Search" />
           </form>
@@ -50,6 +55,7 @@ export function Shell({
           </div>
         </header>
         <div className="content">{children}</div>
+        <DoneToast />
       </div>
       <MainNav showOverview={showOverview} variant="bottom" />
     </div>

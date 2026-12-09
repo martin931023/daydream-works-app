@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { Empty, firstParam, labelState, labelType } from "@/components/display";
+import { colourHex, projectInitials } from "@/lib/colour";
 import { formatDisplayDate } from "@/lib/dates";
 import { listProjects } from "@/lib/services/projects";
 
@@ -42,25 +43,42 @@ export default async function ProjectsPage({
           action={canCreate ? <a className="btn btn-primary" href="/projects/new">Create a project</a> : undefined}
         />
       ) : (
-        <div className="grid-cards">
-          {projects.map((project) => (
-            <a key={project.id} className="card project-card" href={`/projects/${project.id}`}>
-              <div className="card-top">
-                <h2>{project.name}</h2>
-                <span className="pill">{labelState(project.state)}</span>
-              </div>
-              <p className="meta">{labelType(project.type)}</p>
-              <p>Project manager: {project.projectManager.name}</p>
-              <p>
-                {project.nextMilestone
-                  ? `Next milestone: ${project.nextMilestone.title} · ${formatDisplayDate(project.nextMilestone.date)}`
-                  : "No upcoming milestone"}
-              </p>
-              <p className={project.overdueCount ? "due overdue" : "muted"}>
-                {project.overdueCount ? `${project.overdueCount} overdue` : "None overdue"}
-              </p>
-            </a>
-          ))}
+        <div className="pgrid">
+          {projects.map((project) => {
+            const total = project.taskCount || 0;
+            const done = project.doneCount || 0;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            return (
+              <a key={project.id} className="pcard" href={`/projects/${project.id}`}>
+                <div className="cover" style={{ background: colourHex(project.colour) }}>
+                  {project.coverKey ? <img src={`/api/projects/${project.id}/cover`} alt="" /> : null}
+                </div>
+                <div className="pbody">
+                  <div className="ptop">
+                    <h2>{project.name}</h2>
+                    <span className="pill">{labelState(project.state)}</span>
+                  </div>
+                  <p className="ptype">
+                    <span className="pchip" style={{ background: colourHex(project.colour) }}>{projectInitials(project.name)}</span>
+                    {labelType(project.type)}
+                  </p>
+                  <p className="facts">Project manager: <b>{project.projectManager.name}</b></p>
+                  <p className="facts">
+                    {project.nextMilestone
+                      ? <>Next milestone: <b>{project.nextMilestone.title}</b> · {formatDisplayDate(project.nextMilestone.date)}</>
+                      : "No upcoming milestone"}
+                  </p>
+                  <div className="prog">
+                    <div className="row"><span>{pct}% complete</span><span>{done} of {total} tasks</span></div>
+                    <div className="track"><i style={{ width: `${pct}%` }} /></div>
+                  </div>
+                  <div className="pfoot">
+                    <span className={project.overdueCount ? "pill pill-blocked" : "pill"}>{project.overdueCount ? `${project.overdueCount} overdue` : "None overdue"}</span>
+                  </div>
+                </div>
+              </a>
+            );
+          })}
         </div>
       )}
     </div>

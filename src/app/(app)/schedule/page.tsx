@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { LeavePanel } from "@/components/leave-form";
 import { StatusPill, labelRole } from "@/components/display";
+import { colourHex } from "@/lib/colour";
 import { formatDisplayDate } from "@/lib/dates";
 import { ROLES } from "@/lib/labels";
 import { listProjects } from "@/lib/services/projects";
@@ -179,6 +180,7 @@ function DayCell({
           id: string;
           title: string;
           projectName: string;
+          projectColour?: string;
           status: string;
           blocked: boolean;
           overdue: boolean;
@@ -200,7 +202,7 @@ function DayCell({
       ))}
       {cell.tasks.map((task, index) =>
         task.visible ? (
-          <a key={task.id} className="task-chip" href={`/tasks/${task.id}`}>
+          <a key={task.id} className="task-chip" href={`/tasks/${task.id}`} style={task.projectColour ? { background: colourHex(task.projectColour) } : undefined}>
             <span className="title">{task.title}</span>
             <span className="meta">{task.projectName}</span>
             <span className="pill-inline">

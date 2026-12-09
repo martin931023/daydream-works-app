@@ -11,6 +11,7 @@ import { taskQuerySchema } from "@/lib/validators";
 import {
   ApproveButton,
   DeleteMilestoneButton,
+  CoverForm,
   FileUploadForm,
   MemberControls,
   MilestoneForm,
@@ -314,11 +315,14 @@ async function InfoTab({
         {project.canManage ? <MilestoneForm projectId={project.id} /> : null}
       </section>
       {project.canManage ? (
-        <ProjectInfoForm
-          project={{ ...project, projectManagerId: project.projectManager.id }}
-          managers={managers}
-          canChangeManager={user.role === "ADMIN"}
-        />
+        <>
+          <ProjectInfoForm
+            project={{ ...project, projectManagerId: project.projectManager.id }}
+            managers={managers}
+            canChangeManager={user.role === "ADMIN"}
+          />
+          <CoverForm projectId={project.id} />
+        </>
       ) : null}
     </div>
   );

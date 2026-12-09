@@ -39,6 +39,8 @@ model User {
   activities         Activity[]
   leaves             Leave[]          @relation("LeaveSubject")
   leavesCreated      Leave[]          @relation("LeaveCreator")
+  clockEntries       ClockEntry[]
+  clockEdits         ClockCorrection[] @relation("ClockEditor")
 }
 
 model Invite {
@@ -75,6 +77,11 @@ model Project {
   brief                String?
   targetCompletionDate String?
   state                String   @default("ACTIVE")
+  colour               String   @default("terra")
+  coverKey             String?
+  siteLatitude         Float?
+  siteLongitude        Float?
+  siteRadiusM          Int      @default(300)
   projectManagerId     String
   projectManager       User     @relation("ProjectManager", fields: [projectManagerId], references: [id])
   createdAt            DateTime @default(now())
@@ -83,8 +90,9 @@ model Project {
   members    ProjectMember[]
   milestones Milestone[]
   tasks      Task[]
-  documents  Document[]
-  activities Activity[]
+  documents    Document[]
+  activities   Activity[]
+  clockEntries ClockEntry[]
 
   @@index([state])
   @@index([projectManagerId])
@@ -261,6 +269,66 @@ model Leave {
   updatedAt   DateTime @updatedAt
 
   @@index([userId, startDate, endDate])
+}
+
+model ClockEntry {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId      String
+  project        Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  workDate       String
+  clockInAt      DateTime
+  clockOutAt     DateTime?
+  inLat          Float?
+  inLng          Float?
+  outLat         Float?
+  outLng         Float?
+  inNoLocation   Boolean   @default(false)
+  outNoLocation  Boolean   @default(false)
+  farFromSite    Boolean   @default(false)
+  farReason      String?
+  distanceM      Float?
+  note           String?
+  photoKey       String?
+  forgotClockOut Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  breaks      ClockBreak[]
+  corrections ClockCorrection[]
+
+  @@index([userId, workDate])
+  @@index([projectId, workDate])
+}
+
+model ClockBreak {
+  id                String     @id @default(cuid())
+  entryId           String
+  entry             ClockEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  startAt           DateTime
+  endAt             DateTime?
+  startLat          Float?
+  startLng          Float?
+  endLat            Float?
+  endLng            Float?
+  startNoLocation   Boolean    @default(false)
+  endNoLocation     Boolean    @default(false)
+
+  @@index([entryId])
+}
+
+model ClockCorrection {
+  id        String     @id @default(cuid())
+  entryId   String
+  entry     ClockEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  editorId  String
+  editor    User       @relation("ClockEditor", fields: [editorId], references: [id])
+  reason    String
+  summary   String
+  createdAt DateTime   @default(now())
+
+  @@index([entryId, createdAt])
 }
 
 model Activity {

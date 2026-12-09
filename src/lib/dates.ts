@@ -28,6 +28,26 @@ export function addDays(iso: string, days: number): string {
   return `${y}-${m}-${d}`;
 }
 
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+export function formatLongDate(iso: string): string {
+  if (!isValidDateOnly(iso)) return iso;
+  const [year, month, day] = iso.split("-").map(Number);
+  const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(year, month - 1, day)),
+  );
+  return `${weekday}, ${day} ${MONTHS_LONG[month - 1]} ${year}`;
+}
+
+export function greetingFor(now = new Date()) {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", hourCycle: "h23" }).format(now),
+  );
+  if (hour < 12) return "Morning";
+  if (hour < 17) return "Afternoon";
+  return "Evening";
+}
+
 export function formatDisplayDate(iso: string): string {
   if (!isValidDateOnly(iso)) return iso;
   const [, month, day] = iso.split("-").map(Number);

@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../db";
 import { AppError } from "../errors";
 import type { SessionUser } from "../auth";
+import { nextProjectColour, colourHex, projectInitials, isProjectColour } from "../colour";
 import { klToday } from "../dates";
 import { isRole as isRoleValue } from "../labels";
 import {
@@ -13,6 +14,7 @@ import {
   requireManageProject,
   requireProject,
 } from "../permissions";
+import { getFileStore } from "../files/store";
 import { recordActivity } from "./activity";
 
 function isUniqueCode(error: unknown) {
@@ -46,6 +48,10 @@ export async function createProject(
     brief?: string;
     targetCompletionDate?: string;
     teamMemberIds?: string[];
+    colour?: string;
+    siteLatitude?: number | null;
+    siteLongitude?: number | null;
+    siteRadiusM?: number;
   },
 ) {
   if (user.role === "TEAM_MEMBER") {
@@ -66,6 +72,7 @@ export async function createProject(
     }
   }
   try {
+    const existing = await prisma.project.count();
     const project = await prisma.project.create({
       data: {
         name: input.name,
@@ -75,6 +82,10 @@ export async function createProject(
         type: input.type ?? "RETAIL_INTERIOR",
         brief: input.brief ?? null,
         targetCompletionDate: input.targetCompletionDate ?? null,
+        colour: input.colour && isProjectColour(input.colour) ? input.colour : nextProjectColour(existing),
+        siteLatitude: input.siteLatitude ?? null,
+        siteLongitude: input.siteLongitude ?? null,
+        siteRadiusM: input.siteRadiusM ?? 300,
         projectManagerId: manager.id,
         members: memberIds.length ? { create: memberIds.map((userId) => ({ userId })) } : undefined,
       },
@@ -104,6 +115,10 @@ export async function updateProject(
     brief?: string | null;
     targetCompletionDate?: string | null;
     state?: string;
+    colour?: string;
+    siteLatitude?: number | null;
+    siteLongitude?: number | null;
+    siteRadiusM?: number;
   },
 ) {
   const project = await requireManageProject(user, projectId);
@@ -129,6 +144,10 @@ export async function updateProject(
         brief: input.brief,
         targetCompletionDate: input.targetCompletionDate,
         state: input.state,
+        colour: input.colour,
+        siteLatitude: input.siteLatitude,
+        siteLongitude: input.siteLongitude,
+        siteRadiusM: input.siteRadiusM,
       },
     });
     return { id: updated.id };
@@ -160,8 +179,15 @@ export async function listProjects(user: SessionUser, state?: string) {
     clientName: project.clientName,
     projectManager: project.projectManager,
     overdueCount: project.tasks.filter((task) => task.status !== "DONE" && task.dueDate < today).length,
+    taskCount: project.tasks.length,
+    doneCount: project.tasks.filter((task) => task.status === "DONE").length,
     nextMilestone: project.milestones.find((milestone) => milestone.date >= today) ?? null,
     canManage: canManageProject(user, project),
+    colour: project.colour,
+    colourHex: colourHex(project.colour),
+    initials: projectInitials(project.name),
+    coverKey: project.coverKey,
+    siteAddress: project.siteAddress,
   }));
 }
 
@@ -192,6 +218,13 @@ export async function getProject(user: SessionUser, projectId: string) {
     brief: project.brief,
     targetCompletionDate: project.targetCompletionDate,
     state: project.state,
+    colour: project.colour,
+    colourHex: colourHex(project.colour),
+    initials: projectInitials(project.name),
+    coverKey: project.coverKey,
+    siteLatitude: project.siteLatitude,
+    siteLongitude: project.siteLongitude,
+    siteRadiusM: project.siteRadiusM,
     projectManager: project.projectManager,
     members: project.members.map((member) => member.user),
     milestones: project.milestones,
@@ -200,6 +233,24 @@ export async function getProject(user: SessionUser, projectId: string) {
     canManage: canManageProject(user, project) && project.state !== "ARCHIVED",
     demo: project.code?.startsWith("DEMO-") || project.name.startsWith("[Demo]"),
   };
+}
+
+export async function setProjectCover(
+  user: SessionUser,
+  projectId: string,
+  file: { data: Buffer; filename: string; mimeType: string },
+) {
+  await requireManageProject(user, projectId);
+  if (!file.mimeType.startsWith("image/")) throw new AppError(400, "The cover needs to be an image.");
+  const saved = await getFileStore().save(file.data);
+  await prisma.project.update({ where: { id: projectId }, data: { coverKey: saved.key } });
+  return { ok: true };
+}
+
+export async function readProjectCover(user: SessionUser, projectId: string) {
+  const project = await requireProject(user, projectId);
+  if (!project.coverKey) throw new AppError(404, "This project has no cover.");
+  return getFileStore().read(project.coverKey);
 }
 
 export async function addMember(user: SessionUser, projectId: string, userId: string) {

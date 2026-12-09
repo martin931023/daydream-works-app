@@ -118,7 +118,7 @@ function taskWhere(user: SessionUser, query: TaskQuery, today: string): Prisma.T
 }
 
 const listInclude = {
-  project: { select: { id: true, name: true } },
+  project: { select: { id: true, name: true, colour: true } },
   owner: personSelect,
   events: {
     orderBy: { createdAt: "desc" as const },
@@ -136,7 +136,7 @@ function mapListTask(
     blocked: boolean;
     priority: string;
     reviewRequired: boolean;
-    project: { id: string; name: string };
+    project: { id: string; name: string; colour: string };
     owner: { id: string; name: string };
     events: { note: string | null; createdAt: Date; actor: { name: string } }[];
   },
@@ -665,7 +665,33 @@ export async function submitTask(user: SessionUser, taskId: string, note?: strin
       summary: `${user.name} marked “${task.title}” done.`,
     });
   });
-  return { id: task.id, status: "DONE" };
+  return { id: task.id, status: "DONE", previousStatus: task.status };
+}
+
+export async function undoDone(user: SessionUser, taskId: string) {
+  const task = await requireTask(user, taskId);
+  assertOwner(user, task);
+  assertNotArchived(task.project);
+  if (task.status !== "DONE") throw new AppError(400, "This task is not done.");
+  const event = await prisma.taskEvent.findFirst({
+    where: { taskId: task.id, statusTo: "DONE" },
+    orderBy: { createdAt: "desc" },
+  });
+  const previous = event?.statusFrom && event.statusFrom !== "DONE" ? event.statusFrom : "DOING";
+  await prisma.$transaction(async (tx) => {
+    await tx.task.update({ where: { id: task.id }, data: { status: previous } });
+    await tx.taskEvent.create({
+      data: {
+        taskId: task.id,
+        actorId: user.id,
+        kind: "STATUS",
+        statusFrom: "DONE",
+        statusTo: previous,
+        note: "Undid marking the task done.",
+      },
+    });
+  });
+  return { id: task.id, status: previous };
 }
 
 export async function reviewTask(

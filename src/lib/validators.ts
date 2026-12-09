@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { inclusiveDays, isValidDateOnly } from "./dates";
+import { PROJECT_COLOURS } from "./colour";
 import { FILE_CATEGORIES, LEAVE_TYPES, PRIORITIES, PROJECT_STATES, PROJECT_TYPES, ROLES, TASK_STATUSES } from "./labels";
 
 const dateOnly = z
@@ -110,6 +111,10 @@ export const updateProjectSchema = z.object({
     })
     .refine((value) => value === undefined || value === null || isValidDateOnly(value), "Enter a real date."),
   state: z.enum(PROJECT_STATES).optional(),
+  colour: z.enum(PROJECT_COLOURS.map((item) => item.id) as [string, ...string[]]).optional(),
+  siteLatitude: z.number().min(-90).max(90).nullable().optional(),
+  siteLongitude: z.number().min(-180).max(180).nullable().optional(),
+  siteRadiusM: z.number().int().min(50).max(5000).optional(),
 });
 
 export const memberSchema = z.object({
@@ -269,6 +274,37 @@ export const scheduleQuerySchema = z.object({
   projectId: z.preprocess(emptyToUndefined, z.string().optional()),
   role: z.preprocess(emptyToUndefined, z.enum(ROLES).optional()),
   mine: z.preprocess(emptyToUndefined, z.enum(["1"]).optional()),
+});
+
+const optionalCoord = z.number().min(-180).max(180).nullable().optional();
+
+export const clockPointSchema = z.object({
+  latitude: z.number().min(-90).max(90).nullable().optional(),
+  longitude: optionalCoord,
+  locationUnavailable: z.boolean().optional(),
+});
+
+export const clockInSchema = clockPointSchema.extend({
+  projectId: z.string().min(1, "Choose a project."),
+  farReason: optionalText(500),
+  note: optionalText(500),
+});
+
+export const clockPreviewSchema = clockPointSchema.extend({
+  projectId: z.string().min(1, "Choose a project."),
+});
+
+export const correctClockSchema = z.object({
+  clockInAt: z.string().optional(),
+  clockOutAt: z.string().nullable().optional(),
+  reason: z.string().trim().min(1, "A reason is required.").max(500),
+});
+
+export const hoursQuerySchema = z.object({
+  view: z.preprocess(emptyToUndefined, z.enum(["week", "month"]).optional()),
+  anchor: z.preprocess(emptyToUndefined, z.string().optional()),
+  personId: z.preprocess(emptyToUndefined, z.string().optional()),
+  projectId: z.preprocess(emptyToUndefined, z.string().optional()),
 });
 
 export function blankToNull(value: string | null | undefined): string | null {

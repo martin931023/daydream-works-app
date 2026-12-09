@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FILE_TOO_LARGE_MESSAGE, MAX_FILE_LABEL, fileTooLarge } from "@/lib/files/limits";
 import { ApiError, send } from "./api";
+import { rememberDone } from "./done-toast";
 import { labelPriority } from "./display";
 
 type Person = { id: string; name: string };
@@ -16,6 +17,7 @@ export function TaskActions({
   canReview,
   canResolve,
   openBlocker,
+  taskTitle,
 }: {
   taskId: string;
   status: string;
@@ -24,6 +26,7 @@ export function TaskActions({
   canReview: boolean;
   canResolve: boolean;
   openBlocker: { id: string; reason: string; helpFrom: string | null; raisedBy: string } | null;
+  taskTitle: string;
 }) {
   return (
     <div className="stack">
@@ -47,6 +50,8 @@ export function TaskActions({
             label={reviewRequired ? "Submit for review" : "Mark done"}
             testId={reviewRequired ? "submit-review" : "mark-done"}
             body={{}}
+            doneTitle={reviewRequired ? undefined : taskTitle}
+            taskId={taskId}
           />
         ) : null}
         {canUpdate && !openBlocker ? <BlockerForm taskId={taskId} /> : null}
@@ -61,11 +66,15 @@ function SimpleButton({
   label,
   testId,
   body,
+  doneTitle,
+  taskId,
 }: {
   url: string;
   label: string;
   testId?: string;
   body?: unknown;
+  doneTitle?: string;
+  taskId?: string;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -82,6 +91,7 @@ function SimpleButton({
           setPending(true);
           try {
             await send(url, { body: body ?? {} });
+            if (doneTitle && taskId) rememberDone(taskId, doneTitle);
             router.refresh();
           } catch (err) {
             setError(err instanceof ApiError ? err.message : "Something went wrong.");

@@ -1,12 +1,18 @@
 import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { Due, Empty, StatusPill, firstParam } from "@/components/display";
+import { ClockCard } from "@/components/clock-card";
+import { Due, Empty, StatusPill, firstParam, labelStatus } from "@/components/display";
+import { Flower } from "@/components/flower";
+import { colourHex, projectInitials } from "@/lib/colour";
+import { addDays, formatDisplayDate, formatLongDate, greetingFor, klToday, startOfWeekMonday, weekdayShort } from "@/lib/dates";
+import { memberProjects, myOpenClock, suggestProject } from "@/lib/services/clock";
 import { listProjects } from "@/lib/services/projects";
 import { getMyWork } from "@/lib/services/tasks";
 import { taskQuerySchema } from "@/lib/validators";
-import { labelStatus } from "@/components/display";
 
 export const metadata = { title: "My Work" };
+
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
 export default async function MyWorkPage({
   searchParams,
@@ -23,18 +29,60 @@ export default async function MyWorkPage({
     blocked: firstParam(sp.blocked),
   });
   const query = parsed.success ? parsed.data : {};
-  const [work, projects] = await Promise.all([
+  const [work, projects, open, suggestion, member] = await Promise.all([
     getMyWork(user, query),
     listProjects(user, "ALL"),
+    myOpenClock(user),
+    suggestProject(user),
+    memberProjects(user),
   ]);
-  const canCreate = user.role !== "TEAM_MEMBER";
+  const today = klToday();
+  const weekStart = startOfWeekMonday(today);
+  const weekDays = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
+  const openTasks = [...work.overdue, ...work.dueToday, ...work.upcoming];
+  const thisWeek = openTasks.filter((task) => task.dueDate >= weekStart && task.dueDate <= addDays(weekStart, 6));
+  const first = user.name.split(" ")[0] ?? user.name;
+
   return (
     <div>
-      <div className="page-head">
+      <div className="hero">
         <div>
-          <h1>My work</h1>
-          <p className="lede">What you need to do. An update on the task is the daily update.</p>
+          <p className="eyebrow">{formatLongDate(today)}</p>
+          <h1>{greetingFor()}, {first}</h1>
+          <p className="lede">
+            {work.overdue.length
+              ? `${work.overdue.length === 1 ? "One task is overdue" : `${work.overdue.length} tasks are overdue`}${work.dueToday.length ? " and one is due today." : "."}`
+              : work.dueToday.length
+                ? "You have work due today."
+                : "You’re clear for now."}
+          </p>
         </div>
+        <div className="tiles">
+          <div className="tile t-over"><div className="l">Overdue</div><div className="n">{work.overdue.length}</div><div className="s">{work.overdue.length ? "Needs you first" : "All clear"}</div></div>
+          <div className="tile t-today"><div className="l">Today</div><div className="n">{work.dueToday.length}</div><div className="s">{work.dueToday.length ? "Due by tonight" : "Nothing due"}</div></div>
+          <div className="tile t-week"><div className="l">This week</div><div className="n">{thisWeek.length}</div><div className="s">{weekdayShort(weekStart)} {weekStart.slice(8)} – {weekdayShort(addDays(weekStart, 6))} {addDays(weekStart, 6).slice(8)}</div></div>
+        </div>
+      </div>
+      <ClockCard open={open} suggestion={suggestion} projects={member} />
+      <div className="strip-head">
+        <h2>This week</h2>
+        <span>{formatDisplayDate(weekStart)} – {formatDisplayDate(addDays(weekStart, 6))}</span>
+      </div>
+      <div className="strip">
+        {weekDays.map((date) => {
+          const tasks = openTasks.filter((task) => task.dueDate === date);
+          const late = tasks.filter((task) => task.dueDate < today).length;
+          const tone = date === today ? "now" : date < today ? "past" : "";
+          const colours = [...new Set(tasks.map((task) => colourHex(task.project.colour)))];
+          return (
+            <div key={date} className={`day ${tone}`}>
+              <div className="dn">{weekdayShort(date)}</div>
+              <div className="dd">{Number(date.slice(8))}</div>
+              <div className="dots">{colours.slice(0, 4).map((colour) => <i key={colour} className="dot" style={{ background: date === today ? "#FFF6EB" : colour }} />)}</div>
+              <div className={`ct${late ? " late" : ""}`}>{tasks.length === 0 ? "Free" : late ? `${late} late` : `${tasks.length} due`}</div>
+            </div>
+          );
+        })}
       </div>
       <details className="filters">
         <summary>Filters</summary>
@@ -69,24 +117,28 @@ export default async function MyWorkPage({
           <a className="btn btn-quiet" href="/">Clear</a>
         </form>
       </details>
-      <Group testId="section-overdue" title="Overdue" tone="sec-overdue" tasks={work.overdue} empty={null} />
+      <Group testId="section-overdue" title="Overdue" tone="over" tasks={work.overdue} empty={<FlowerEmpty title="Nothing overdue, nice" body="Overdue work will show here." />} />
       <Group
         testId="section-today"
         title="Today"
-        tone="sec-today"
+        tone="today"
         tasks={work.dueToday}
-        empty={
-          <Empty
-            title="You have no tasks due today"
-            body={work.overdue.length ? "Overdue work is listed above." : "You’re clear for now."}
-            action={canCreate ? <a className="btn btn-primary" href="/projects">Open a project</a> : undefined}
-          />
-        }
+        empty={<Empty title="You have no tasks due today" body={work.overdue.length ? "Overdue work is listed above." : "You’re clear for now."} />}
       />
-      <Group testId="section-upcoming" title="Upcoming" tone="sec-upcoming" tasks={work.upcoming} empty={null} />
-      {query.status === "DONE" ? (
-        <Group testId="section-done" title="Done" tone="sec-updates" tasks={work.done} empty={<p className="muted">No done tasks match.</p>} />
-      ) : null}
+      <Group testId="section-upcoming" title="Upcoming" tone="up" tasks={work.upcoming} empty={null} />
+      <Group testId="section-done" title="Done" tone="done" tasks={work.done.slice(0, 6)} empty={null} />
+    </div>
+  );
+}
+
+function FlowerEmpty({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="empty flower-empty">
+      <div className="fl"><Flower /></div>
+      <div>
+        <h3>{title}</h3>
+        <p>{body}</p>
+      </div>
     </div>
   );
 }
@@ -100,27 +152,31 @@ function Group({
 }: {
   testId: string;
   title: string;
-  tone: string;
+  tone: "over" | "today" | "up" | "done";
   tasks: Awaited<ReturnType<typeof getMyWork>>["dueToday"];
   empty: React.ReactNode;
 }) {
   if (tasks.length === 0 && !empty) return null;
   return (
-    <section className={`section ${tone}`} data-testid={testId}>
-      <h2>{title}</h2>
+    <section className={`section sec-${tone === "over" ? "overdue" : tone === "up" ? "upcoming" : tone}`} data-testid={testId}>
+      <h2>{title} <span className="cnt">{tasks.length}</span></h2>
       {tasks.length === 0 ? empty : (
         <div className="stack">
           {tasks.map((task) => (
-            <a key={task.id} className="card task-card" href={`/tasks/${task.id}`} data-testid="task-card">
-              <div className="card-top">
+            <a key={task.id} className={`tcard ${tone}`} href={`/tasks/${task.id}`} data-testid="task-card">
+              <DateBlock due={task.dueDate} tone={tone} />
+              <div>
                 <h3 className="title">{task.title}</h3>
-                <StatusPill status={task.status} />
-              </div>
-              <p className="proj">{task.project.name}</p>
-              <div className="card-foot">
-                <Due due={task.dueDate} status={task.status} />
-                {task.blocked ? <span className="pill pill-blocked">Blocked</span> : null}
-                {task.priority === "HIGH" ? <span className="pill pill-prio">High priority</span> : null}
+                <p className="proj">
+                  <span className="pchip" style={{ background: colourHex(task.project.colour) }}>{projectInitials(task.project.name)}</span>
+                  {task.project.name}
+                </p>
+                <div className="meta">
+                  <Due due={task.dueDate} status={task.status} />
+                  <StatusPill status={task.status} />
+                  {task.blocked ? <span className="pill pill-blocked">Blocked</span> : null}
+                  {task.priority === "HIGH" ? <span className="pill pill-prio">High priority</span> : null}
+                </div>
               </div>
             </a>
           ))}
@@ -128,4 +184,16 @@ function Group({
       )}
     </section>
   );
+}
+
+function DateBlock({ due, tone }: { due: string; tone: "over" | "today" | "up" | "done" }) {
+  const day = String(Number(due.slice(8)));
+  const month = MONTHS[Number(due.slice(5, 7)) - 1] ?? "";
+  if (tone === "done") {
+    return <div className="dblock done"><span className="m">Done</span><span className="d">✓</span></div>;
+  }
+  if (tone === "today") {
+    return <div className="dblock today"><span className="m">Today</span><span className="d">{day}</span></div>;
+  }
+  return <div className={`dblock ${tone}`}><span className="m">{month}</span><span className="d">{day}</span></div>;
 }

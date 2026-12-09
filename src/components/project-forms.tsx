@@ -3,11 +3,18 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FILE_TOO_LARGE_MESSAGE, MAX_FILE_LABEL, fileTooLarge } from "@/lib/files/limits";
+import { parseLatLng } from "@/lib/geo";
 import { PROJECT_TYPES } from "@/lib/labels";
 import { ApiError, send } from "./api";
 import { labelRole, labelState, labelType } from "./display";
 
 type Person = { id: string; name: string; role?: string };
+
+function coord(value: FormDataEntryValue | null) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
 
 export function NewProjectForm({
   managers,
@@ -207,6 +214,10 @@ export function ProjectInfoForm({
     code: string | null;
     clientName: string | null;
     siteAddress: string | null;
+    colour?: string;
+    siteLatitude?: number | null;
+    siteLongitude?: number | null;
+    siteRadiusM?: number;
     type: string;
     brief: string | null;
     targetCompletionDate: string | null;
@@ -222,6 +233,7 @@ export function ProjectInfoForm({
   const [pending, setPending] = useState(false);
   return (
     <form
+      id={`site-pin-${project.id}`}
       className="panel"
       onSubmit={async (event) => {
         event.preventDefault();
@@ -229,6 +241,13 @@ export function ProjectInfoForm({
         setError(null);
         setMessage(null);
         const form = new FormData(event.currentTarget);
+        const pin = String(form.get("sitePin") ?? "").trim();
+        const parsed = pin ? parseLatLng(pin) : null;
+        if (pin && !parsed) {
+          setError("Paste coordinates or a maps link that includes the latitude and longitude.");
+          setPending(false);
+          return;
+        }
         try {
           await send(`/api/projects/${project.id}`, {
             method: "PATCH",
@@ -238,6 +257,10 @@ export function ProjectInfoForm({
               code: form.get("code") ?? "",
               clientName: form.get("clientName") ?? "",
               siteAddress: form.get("siteAddress") ?? "",
+              colour: form.get("colour"),
+              siteLatitude: parsed ? parsed.lat : coord(form.get("siteLatitude")),
+              siteLongitude: parsed ? parsed.lng : coord(form.get("siteLongitude")),
+              siteRadiusM: Number(form.get("siteRadiusM") || 300),
               type: form.get("type"),
               brief: form.get("brief") ?? "",
               targetCompletionDate: form.get("targetCompletionDate") ?? "",
@@ -285,9 +308,58 @@ export function ProjectInfoForm({
       <label className="field"><span>Code</span><input name="code" defaultValue={project.code ?? ""} /></label>
       <label className="field"><span>Client name</span><input name="clientName" defaultValue={project.clientName ?? ""} /></label>
       <label className="field"><span>Site address</span><input name="siteAddress" defaultValue={project.siteAddress ?? ""} /></label>
+      <label className="field">
+        <span>Colour</span>
+        <select name="colour" defaultValue={project.colour ?? "terra"}>
+          {["terra", "apricot", "sand", "peach", "blush", "clay"].map((colour) => (
+            <option key={colour} value={colour}>{colour}</option>
+          ))}
+        </select>
+      </label>
+      <label className="field"><span>Site latitude</span><input name="siteLatitude" defaultValue={project.siteLatitude ?? ""} /></label>
+      <label className="field"><span>Site longitude</span><input name="siteLongitude" defaultValue={project.siteLongitude ?? ""} /></label>
+      <label className="field"><span>Site radius (metres)</span><input name="siteRadiusM" type="number" min={50} max={5000} defaultValue={project.siteRadiusM ?? 300} /></label>
+      <label className="field"><span>Or paste coordinates / a maps link</span><input name="sitePin" placeholder="3.1490, 101.7133" /></label>
+      <button type="button" className="btn btn-secondary" onClick={() => {
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition((pos) => {
+          const form = document.getElementById(`site-pin-${project.id}`);
+          if (!(form instanceof HTMLFormElement)) return;
+          const lat = form.elements.namedItem("siteLatitude");
+          const lng = form.elements.namedItem("siteLongitude");
+          if (lat instanceof HTMLInputElement) lat.value = String(pos.coords.latitude);
+          if (lng instanceof HTMLInputElement) lng.value = String(pos.coords.longitude);
+        });
+      }}>Use my current location</button>
       <label className="field"><span>Brief</span><textarea name="brief" defaultValue={project.brief ?? ""} /></label>
       <label className="field"><span>Target completion</span><input name="targetCompletionDate" type="date" defaultValue={project.targetCompletionDate ?? ""} /></label>
       <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Saving…" : "Save project"}</button>
+    </form>
+  );
+}
+
+export function CoverForm({ projectId }: { projectId: string }) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <form
+      className="panel"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        setError(null);
+        const form = new FormData(event.currentTarget);
+        try {
+          await send(`/api/projects/${projectId}/cover`, { body: form });
+          router.refresh();
+        } catch (err) {
+          setError(err instanceof ApiError ? err.message : "Something went wrong.");
+        }
+      }}
+    >
+      <h2>Cover image</h2>
+      {error ? <p className="banner error" role="alert">{error}</p> : null}
+      <label className="field"><span>Image</span><input name="file" type="file" accept="image/*" required /></label>
+      <button className="btn btn-secondary" type="submit">Upload cover</button>
     </form>
   );
 }

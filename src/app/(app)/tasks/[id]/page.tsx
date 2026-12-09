@@ -40,6 +40,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         canReview={task.permissions.canReview}
         canResolve={task.permissions.canResolve}
         openBlocker={task.openBlocker}
+        taskTitle={task.title}
       />
       {task.description ? (
         <section className="section">

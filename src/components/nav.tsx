@@ -14,6 +14,7 @@ const ICONS = {
   work: "M6 4h12v16H6zM9 8h6M9 12h6M9 16h4",
   projects: "M4 7h7v5H4zM13 7h7v5h-7zM4 14h7v5H4zM13 14h7v5h-7z",
   schedule: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4",
+  hours: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18",
   overview: "M4 16l5-5 3 3 7-8M4 20h16",
 };
 
@@ -40,6 +41,13 @@ export function MainNav({
       icon: ICONS.schedule,
       test: "nav-schedule",
       current: path.startsWith("/schedule"),
+    },
+    {
+      href: "/hours",
+      label: "Site & hours",
+      icon: ICONS.hours,
+      test: "nav-hours",
+      current: path.startsWith("/hours"),
     },
     ...(showOverview
       ? [

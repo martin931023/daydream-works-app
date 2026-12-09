@@ -236,6 +236,41 @@ async function main() {
     dueDate: addDays(today, 8),
   });
 
+  await prisma.leave.deleteMany({
+    where: { userId: { in: [amelia.id, lina.id, daniel.id, aina.id, marcus.id, hafiz.id] } },
+  });
+  await prisma.leave.createMany({
+    data: [
+      {
+        userId: aina.id,
+        startDate: today,
+        endDate: addDays(today, 1),
+        type: "ANNUAL",
+        halfDay: false,
+        note: "[Demo] Annual leave for the sample schedule.",
+        createdById: aina.id,
+      },
+      {
+        userId: hafiz.id,
+        startDate: addDays(today, 2),
+        endDate: addDays(today, 2),
+        type: "MEDICAL",
+        halfDay: false,
+        note: "[Demo] Medical appointment. Fictional.",
+        createdById: hafiz.id,
+      },
+      {
+        userId: marcus.id,
+        startDate: addDays(today, 3),
+        endDate: addDays(today, 3),
+        type: "OTHER",
+        halfDay: true,
+        note: "[Demo] Half day away from the studio.",
+        createdById: marcus.id,
+      },
+    ],
+  });
+
   await ensureOverdueNotifications(amelia);
   await ensureOverdueNotifications(lina);
   await ensureOverdueNotifications(aina);

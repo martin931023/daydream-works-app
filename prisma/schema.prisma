@@ -37,6 +37,8 @@ model User {
   revisionsApproved  FileRevision[]   @relation("RevisionApprover")
   notifications      Notification[]
   activities         Activity[]
+  leaves             Leave[]          @relation("LeaveSubject")
+  leavesCreated      Leave[]          @relation("LeaveCreator")
 }
 
 model Invite {
@@ -242,6 +244,23 @@ model Notification {
   createdAt DateTime  @default(now())
 
   @@index([userId, readAt])
+}
+
+model Leave {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation("LeaveSubject", fields: [userId], references: [id], onDelete: Cascade)
+  startDate   String
+  endDate     String
+  type        String
+  halfDay     Boolean  @default(false)
+  note        String?
+  createdById String
+  createdBy   User     @relation("LeaveCreator", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, startDate, endDate])
 }
 
 model Activity {

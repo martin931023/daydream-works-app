@@ -1,3 +1,12 @@
+export const LEAVE_TYPES = ["ANNUAL", "MEDICAL", "OTHER"] as const;
+export type LeaveType = (typeof LEAVE_TYPES)[number];
+
+export const LEAVE_TYPE_LABEL: Record<LeaveType, string> = {
+  ANNUAL: "Annual leave",
+  MEDICAL: "Medical leave",
+  OTHER: "Other",
+};
+
 export const ROLES = ["ADMIN", "PROJECT_MANAGER", "TEAM_MEMBER"] as const;
 export type Role = (typeof ROLES)[number];
 

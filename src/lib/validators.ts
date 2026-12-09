@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { isValidDateOnly } from "./dates";
-import { FILE_CATEGORIES, PRIORITIES, PROJECT_STATES, PROJECT_TYPES, ROLES, TASK_STATUSES } from "./labels";
+import { inclusiveDays, isValidDateOnly } from "./dates";
+import { FILE_CATEGORIES, LEAVE_TYPES, PRIORITIES, PROJECT_STATES, PROJECT_TYPES, ROLES, TASK_STATUSES } from "./labels";
 
 const dateOnly = z
   .string()
@@ -211,6 +211,64 @@ export const revisionFieldsSchema = z.object({
 
 export const searchQuerySchema = z.object({
   q: z.string().trim().min(2, "Type at least 2 characters."),
+});
+
+const leaveFields = {
+  startDate: dateOnly,
+  endDate: dateOnly,
+  type: z.enum(LEAVE_TYPES, { message: "Choose a leave type." }),
+  halfDay: z.boolean().optional(),
+  note: optionalText(500),
+  userId: z.string().optional(),
+};
+
+function refineLeave(
+  value: { startDate: string; endDate: string; halfDay?: boolean },
+  ctx: z.RefinementCtx,
+) {
+  if (value.endDate < value.startDate) {
+    ctx.addIssue({
+      code: "custom",
+      message: "The end date must be on or after the start date.",
+      path: ["endDate"],
+    });
+    return;
+  }
+  if (inclusiveDays(value.startDate, value.endDate) > 60) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Leave can cover at most 60 days.",
+      path: ["endDate"],
+    });
+  }
+  if (value.halfDay && value.startDate !== value.endDate) {
+    ctx.addIssue({
+      code: "custom",
+      message: "A half day only applies to a single day.",
+      path: ["halfDay"],
+    });
+  }
+}
+
+export const createLeaveSchema = z.object(leaveFields).superRefine(refineLeave);
+
+export const updateLeaveSchema = z
+  .object({
+    startDate: dateOnly,
+    endDate: dateOnly,
+    type: z.enum(LEAVE_TYPES, { message: "Choose a leave type." }),
+    halfDay: z.boolean().optional(),
+    note: optionalText(500),
+  })
+  .superRefine(refineLeave);
+
+export const scheduleQuerySchema = z.object({
+  view: z.preprocess(emptyToUndefined, z.enum(["week", "fortnight", "month"]).optional()),
+  anchor: z.preprocess(emptyToUndefined, z.string().optional()),
+  day: z.preprocess(emptyToUndefined, z.string().optional()),
+  projectId: z.preprocess(emptyToUndefined, z.string().optional()),
+  role: z.preprocess(emptyToUndefined, z.enum(ROLES).optional()),
+  mine: z.preprocess(emptyToUndefined, z.enum(["1"]).optional()),
 });
 
 export function blankToNull(value: string | null | undefined): string | null {

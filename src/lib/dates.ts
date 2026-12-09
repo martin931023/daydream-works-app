@@ -52,3 +52,62 @@ export function formatDateTimeKL(date: Date): string {
 export function isOverdue(dueDate: string, status: string, today = klToday()): boolean {
   return status !== "DONE" && dueDate < today;
 }
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** 0 = Sunday … 6 = Saturday, from the calendar date itself. */
+export function weekdayIndex(iso: string): number {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+export function weekdayShort(iso: string): string {
+  return WEEKDAYS[weekdayIndex(iso)] ?? "";
+}
+
+/** Monday of the week that contains this calendar date. */
+export function startOfWeekMonday(iso: string): string {
+  const day = weekdayIndex(iso);
+  const delta = day === 0 ? -6 : 1 - day;
+  return addDays(iso, delta);
+}
+
+export function startOfMonth(iso: string): string {
+  return `${iso.slice(0, 8)}01`;
+}
+
+export function endOfMonth(iso: string): string {
+  const [year, month] = iso.split("-").map(Number);
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${iso.slice(0, 8)}${String(last).padStart(2, "0")}`;
+}
+
+export function addMonths(iso: string, months: number): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  const target = new Date(Date.UTC(year, month - 1 + months, 1));
+  const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  const clamped = Math.min(day, last);
+  const y = target.getUTCFullYear();
+  const m = String(target.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(clamped).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/** Inclusive day count. */
+export function inclusiveDays(start: string, end: string): number {
+  const [ys, ms, ds] = start.split("-").map(Number);
+  const [ye, me, de] = end.split("-").map(Number);
+  const from = Date.UTC(ys, ms - 1, ds);
+  const to = Date.UTC(ye, me - 1, de);
+  return Math.round((to - from) / 86400000) + 1;
+}
+
+export function eachDay(start: string, end: string): string[] {
+  const days: string[] = [];
+  let cursor = start;
+  while (cursor <= end) {
+    days.push(cursor);
+    cursor = addDays(cursor, 1);
+  }
+  return days;
+}

@@ -65,4 +65,41 @@ for (const [width, height, suffix] of [
   await context.close();
 }
 
+{
+  const desktop = await browser.newContext({ viewport: { width: 1440, height: 1100 } });
+  const director = await desktop.newPage();
+  await login(director, "amelia.admin@daydream.demo");
+  await director.goto(`${base}/schedule`);
+  await director.getByRole("heading", { name: "Team schedule" }).waitFor();
+  await shot(director, "schedule-week-desktop.png");
+  await director.getByTestId("leave-form").scrollIntoViewIfNeeded();
+  await director.evaluate(() => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) active.blur();
+  });
+  const leaveFile = path.join(outDir, "leave-form.png");
+  await director.getByTestId("leave-form").screenshot({ path: leaveFile });
+  fs.copyFileSync(leaveFile, path.join(artifactDir, "leave-form.png"));
+  console.log("leave-form.png");
+  await desktop.close();
+
+  const designerContext = await browser.newContext({ viewport: { width: 1440, height: 1100 } });
+  const designer = await designerContext.newPage();
+  await login(designer, "aina.designer@daydream.demo");
+  await designer.goto(`${base}/schedule`);
+  const busy = designer.getByTestId("busy-block").first();
+  await busy.waitFor();
+  await busy.scrollIntoViewIfNeeded();
+  await shot(designer, "schedule-week-desktop-designer.png");
+  await designerContext.close();
+
+  const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const phone = await phoneContext.newPage();
+  await login(phone, "amelia.admin@daydream.demo");
+  await phone.goto(`${base}/schedule`);
+  await phone.getByTestId("schedule-day").locator("article").first().scrollIntoViewIfNeeded();
+  await shot(phone, "schedule-mobile.png");
+  await phoneContext.close();
+}
+
 await browser.close();

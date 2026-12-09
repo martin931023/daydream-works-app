@@ -13,6 +13,7 @@ function Icon({ d }: { d: string }) {
 const ICONS = {
   work: "M6 4h12v16H6zM9 8h6M9 12h6M9 16h4",
   projects: "M4 7h7v5H4zM13 7h7v5h-7zM4 14h7v5H4zM13 14h7v5h-7z",
+  schedule: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4",
   overview: "M4 16l5-5 3 3 7-8M4 20h16",
 };
 
@@ -32,6 +33,13 @@ export function MainNav({
       icon: ICONS.projects,
       test: "nav-projects",
       current: path.startsWith("/projects"),
+    },
+    {
+      href: "/schedule",
+      label: "Schedule",
+      icon: ICONS.schedule,
+      test: "nav-schedule",
+      current: path.startsWith("/schedule"),
     },
     ...(showOverview
       ? [

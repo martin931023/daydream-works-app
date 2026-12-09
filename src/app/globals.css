@@ -361,6 +361,36 @@ button, input, select, textarea { font: inherit; color: inherit; }
 details { border-radius: 6px; }
 details > summary { cursor: pointer; }
 
+.content > .schedule-page { max-width: none; }
+.schedule-board { overflow-x: auto; }
+.schedule-board table { border-collapse: separate; border-spacing: 8px; width: 100%; }
+.schedule-board th, .schedule-board td {
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 8px;
+  vertical-align: top;
+  text-align: left;
+  font-weight: 500;
+}
+.schedule-board thead th { background: transparent; color: var(--muted); font-family: var(--bfont); font-size: 13px; font-weight: 600; }
+.schedule-board tbody th { min-width: 140px; }
+.schedule-board .is-today { color: var(--accent); }
+.day-cell { display: flex; flex-direction: column; gap: 6px; min-width: 128px; }
+.leave-block { background: var(--accent-soft); color: var(--ink); border-radius: 4px; padding: 8px; }
+.leave-block.half { width: 50%; }
+.task-chip, .busy-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--bg);
+  border-radius: 4px;
+  padding: 8px;
+  text-decoration: none;
+}
+.busy-block { background: #f8d8c4; color: var(--accent); }
+.pill-inline { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.day-board { display: none; }
+
 @media (min-width: 801px) {
   details.filters > summary { display: none; }
   details.filters:not([open]) > .filter-body,
@@ -384,6 +414,8 @@ details > summary { cursor: pointer; }
   .row-side { justify-content: flex-start; }
   .ms { flex-direction: column; align-items: flex-start; gap: 2px; }
   .grid-cards { grid-template-columns: 1fr; }
+  .schedule-board { display: none; }
+  .day-board { display: block; }
   .bottom-nav {
     display: grid;
     grid-auto-flow: column;

@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { ClockCard } from "@/components/clock-card";
+import { KlHero } from "@/components/kl-hero";
 import { Due, Empty, StatusPill, firstParam, labelStatus } from "@/components/display";
 import { Flower } from "@/components/flower";
 import { colourHex, projectInitials } from "@/lib/colour";
@@ -47,8 +48,7 @@ export default async function MyWorkPage({
     <div>
       <div className="hero">
         <div>
-          <p className="eyebrow">{formatLongDate(today)}</p>
-          <h1>{greetingFor()}, {first}</h1>
+          <KlHero date={formatLongDate(today)} greeting={`${greetingFor()}, ${first}`} />
           <p className="lede">
             {work.overdue.length
               ? `${work.overdue.length === 1 ? "One task is overdue" : `${work.overdue.length} tasks are overdue`}${work.dueToday.length ? " and one is due today." : "."}`

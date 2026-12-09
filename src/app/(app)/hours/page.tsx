@@ -150,31 +150,49 @@ async function Sheet({
         <button className="btn btn-secondary" type="submit">Apply</button>
       </form>
       <p className="muted">{formatDisplayDate(data.from)} – {formatDisplayDate(data.to)}</p>
-      <div className="hours-grid" style={{ gridTemplateColumns: `180px repeat(${data.dates.length}, minmax(72px, 1fr)) 96px` }}>
-        <div className="hh l">Person</div>
-        {data.dates.map((date) => (
-          <div key={date} className={`hh${date === data.today ? " now" : ""}`}>
-            {weekdayShort(date)}
-            <b>{Number(date.slice(8))}</b>
-          </div>
-        ))}
-        <div className="hh">Total</div>
-        {data.people.map((person) => (
-          <div key={person.id} className="hours-row">
-            <div className="hp"><strong>{person.name}</strong></div>
-            {person.days.map((day) => (
-              <div key={day.date} className={`hc${day.entries.some((entry) => entry.flags.length) ? " flag" : ""}${day.date === data.today ? " now" : ""}`}>
-                <div className="h">{day.paidLabel}</div>
-                <div className="chips">
-                  {day.entries.map((entry) => (
-                    <span key={entry.id} className="pchip" style={{ background: entry.projectColour }}>{entry.projectInitials}</span>
-                  ))}
+      <div className="hours-scroll" data-testid="hours-scroll">
+        <div className="hours-grid" style={{ gridTemplateColumns: `180px repeat(${data.dates.length}, minmax(72px, 1fr)) 96px` }}>
+          <div className="hh l">Person</div>
+          {data.dates.map((date) => (
+            <div key={date} className={`hh${date === data.today ? " now" : ""}`}>
+              {weekdayShort(date)}
+              <b>{Number(date.slice(8))}</b>
+            </div>
+          ))}
+          <div className="hh">Total</div>
+          {data.people.map((person) => (
+            <div key={person.id} className="hours-row">
+              <div className="hp"><strong>{person.name}</strong></div>
+              {person.days.map((day) => (
+                <div key={day.date} className={`hc${day.entries.some((entry) => entry.flags.length) ? " flag" : ""}${day.date === data.today ? " now" : ""}`}>
+                  <div className="h">{day.paidLabel}</div>
+                  <div className="chips">
+                    {day.entries.map((entry) => (
+                      <span key={entry.id} className="pchip" style={{ background: entry.projectColour }}>{entry.projectInitials}</span>
+                    ))}
+                  </div>
+                  {day.entries.flatMap((entry) => entry.flags).slice(0, 1).map((flag) => <span key={flag} className="ftag">{flag}</span>)}
                 </div>
-                {day.entries.flatMap((entry) => entry.flags).slice(0, 1).map((flag) => <span key={flag} className="ftag">{flag}</span>)}
-              </div>
+              ))}
+              <div className="hc tot"><div className="h">{person.totalLabel}</div></div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="hours-cards" data-testid="hours-cards">
+        {data.people.map((person) => (
+          <article key={person.id} className="hcard">
+            <h3>{person.name}</h3>
+            {person.days.map((day) => (
+              <p key={day.date}>
+                {weekdayShort(day.date)} {Number(day.date.slice(8))} · {day.paidLabel}
+                {day.entries.map((entry) => (
+                  <span key={entry.id} className="pchip" style={{ background: entry.projectColour, marginLeft: 6 }}>{entry.projectInitials}</span>
+                ))}
+              </p>
             ))}
-            <div className="hc tot"><div className="h">{person.totalLabel}</div></div>
-          </div>
+            <p className="htot">Total · {person.totalLabel}</p>
+          </article>
         ))}
       </div>
       {data.corrections.length ? (

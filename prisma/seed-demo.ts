@@ -10,6 +10,7 @@ import { blockTask, createTask, postProgress, startTask, submitTask } from "../s
 import { addRevision, approveRevision, createDocument } from "../src/lib/services/files";
 import { ensureOverdueNotifications } from "../src/lib/services/notify";
 import { placeholderPdf, placeholderPng } from "./media";
+import { ensureDemoClock } from "./seed-clock-demo";
 
 const PASSWORD = "DaydreamDemo!1";
 const CODES = ["DEMO-RETAIL", "DEMO-POPUP", "DEMO-WINDOW"];
@@ -274,116 +275,37 @@ async function main() {
   await ensureOverdueNotifications(amelia);
   await ensureOverdueNotifications(lina);
   await ensureOverdueNotifications(aina);
-  await seedClock({ retail, popup, windowProject, hafiz, aina, marcus, daniel, lina });
-  console.log("Fictional [Demo] data is ready.");
-  console.log(`Password for every demo account: ${PASSWORD}`);
-}
-
-function atKL(iso: string, hour: number, minute: number) {
-  const [year, month, day] = iso.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day, hour - 8, minute));
-}
-
-async function seedClock(input: {
-  retail: { id: string };
-  popup: { id: string };
-  windowProject: { id: string };
-  hafiz: { id: string };
-  aina: { id: string };
-  marcus: { id: string };
-  daniel: { id: string };
-  lina: { id: string };
-}) {
   await prisma.project.update({
-    where: { id: input.retail.id },
+    where: { id: retail.id },
     data: { colour: "terra", siteAddress: "[Demo] Mid Valley Megamall, Kuala Lumpur", siteLatitude: 3.1178, siteLongitude: 101.6774, siteRadiusM: 300 },
   });
   await prisma.project.update({
-    where: { id: input.popup.id },
+    where: { id: popup.id },
     data: { colour: "apricot", siteAddress: "[Demo] KLCC, Kuala Lumpur", siteLatitude: 3.1579, siteLongitude: 101.7116, siteRadiusM: 300 },
   });
   await prisma.project.update({
-    where: { id: input.windowProject.id },
+    where: { id: windowProject.id },
     data: { colour: "sand", siteAddress: "[Demo] Bangsar South, Kuala Lumpur", siteLatitude: 3.1105, siteLongitude: 101.666, siteRadiusM: 300 },
   });
-  const rows = [
-    { userId: input.hafiz.id, projectId: input.retail.id, start: 8, end: 17 },
-    { userId: input.aina.id, projectId: input.windowProject.id, start: 9, end: 17 },
-    { userId: input.marcus.id, projectId: input.popup.id, start: 10, end: 16 },
-    { userId: input.daniel.id, projectId: input.popup.id, start: 9, end: 15 },
-    { userId: input.lina.id, projectId: input.retail.id, start: 9, end: 13 },
-  ];
-  for (const offset of [-12, -10, -8, -5, -3, -1]) {
-    const date = addDays(klToday(), offset);
-    for (const row of rows) {
-      const entry = await prisma.clockEntry.create({
-        data: {
-          userId: row.userId,
-          projectId: row.projectId,
-          workDate: date,
-          clockInAt: atKL(date, row.start, 0),
-          clockOutAt: atKL(date, row.end, 0),
-          inLat: 3.1178,
-          inLng: 101.6774,
-          distanceM: 25,
-        },
-      });
-      if (offset === -3 && row.userId === input.hafiz.id) {
-        await prisma.clockBreak.create({
-          data: { entryId: entry.id, startAt: atKL(date, 12, 0), endAt: atKL(date, 12, 30) },
-        });
-      }
-    }
+  await ensureDemoClock();
+  const openNote = "[Demo clock] open hafiz-retail";
+  if (!(await prisma.clockEntry.findFirst({ where: { note: openNote } }))) {
+    const started = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    await prisma.clockEntry.create({
+      data: {
+        userId: hafiz.id,
+        projectId: retail.id,
+        workDate: klToday(started),
+        clockInAt: started,
+        inLat: 3.1178,
+        inLng: 101.6774,
+        distanceM: 20,
+        note: openNote,
+      },
+    });
   }
-  const farDate = addDays(klToday(), -2);
-  await prisma.clockEntry.create({
-    data: {
-      userId: input.aina.id,
-      projectId: input.popup.id,
-      workDate: farDate,
-      clockInAt: atKL(farDate, 9, 10),
-      clockOutAt: atKL(farDate, 12, 0),
-      inLat: 3.08,
-      inLng: 101.68,
-      distanceM: 8600,
-      farFromSite: true,
-      farReason: "[Demo] Dropped off graphics at the printer in Bangsar.",
-    },
-  });
-  const forgotDate = addDays(klToday(), -4);
-  const forgot = await prisma.clockEntry.create({
-    data: {
-      userId: input.hafiz.id,
-      projectId: input.retail.id,
-      workDate: forgotDate,
-      clockInAt: atKL(forgotDate, 9, 5),
-      clockOutAt: atKL(forgotDate, 18, 0),
-      forgotClockOut: true,
-      inLat: 3.1178,
-      inLng: 101.6774,
-      distanceM: 40,
-    },
-  });
-  await prisma.clockCorrection.create({
-    data: {
-      entryId: forgot.id,
-      editorId: input.lina.id,
-      reason: "[Demo] Forgot to clock out.",
-      summary: "clock-out missing → 18:00",
-    },
-  });
-  const started = new Date(Date.now() - 2 * 60 * 60 * 1000);
-  await prisma.clockEntry.create({
-    data: {
-      userId: input.hafiz.id,
-      projectId: input.retail.id,
-      workDate: klToday(started),
-      clockInAt: started,
-      inLat: 3.1178,
-      inLng: 101.6774,
-      distanceM: 20,
-    },
-  });
+  console.log("Fictional [Demo] data is ready.");
+  console.log(`Password for every demo account: ${PASSWORD}`);
 }
 
 function fileOf(filename: string, mimeType: string, data: Buffer) {

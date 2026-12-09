@@ -122,10 +122,10 @@ npm ci && npx prisma generate && npm run build
 Start command:
 
 ```bash
-npx prisma migrate deploy && npm run db:seed && next start -H 0.0.0.0 -p $PORT
+npx prisma migrate deploy && npm run seed:clock-demo && next start -H 0.0.0.0 -p $PORT
 ```
 
-`npm run start:render` is the same start command. `npm run db:seed` upserts the demo accounts and replaces only projects whose codes are `DEMO-RETAIL`, `DEMO-POPUP`, and `DEMO-WINDOW`. Running it again does not add a second copy.
+`npm run start:render` is the same start command. `npm run seed:clock-demo` only adds missing `[Demo clock]` entries and fills site latitude, longitude, address, colour, or radius when those fields are empty. It does not delete or overwrite testers' records. Running it again adds nothing. `npm run db:seed` is the full fictional reset and is not part of the start command.
 
 Set these in the Render dashboard. Do not commit them, and do not put a secret in the repository. There is no session secret to set: a sign-in creates a random token and the database stores only its hash.
 

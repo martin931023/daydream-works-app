@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, send } from "./api";
+import { formatDateTimeKL } from "@/lib/dates";
 import { labelRole } from "./display";
 
 export function LogoutButton({ className = "btn-quiet" }: { className?: string }) {
@@ -260,7 +261,7 @@ export function NotificationList({
         >
           <strong className="title">{item.title}</strong>
           <div>{item.body}</div>
-          <div className="meta">{new Date(item.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Kuala_Lumpur" })}</div>
+          <div className="meta">{formatDateTimeKL(new Date(item.createdAt))}</div>
         </button>
       ))}
     </div>

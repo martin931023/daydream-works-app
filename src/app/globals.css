@@ -128,7 +128,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-weight: 400;
 }
 
-.main { min-width: 0; }
+.main { min-width: 0; overflow-x: hidden; }
 .topbar {
   display: flex;
   align-items: center;
@@ -522,10 +522,11 @@ details > summary { cursor: pointer; }
 .track i { display: block; height: 100%; border-radius: 99px; background: #3b1a0e; }
 .clock-card { margin-top: 18px; border-radius: 16px; background: #ffc47e; padding: 16px; }
 .clock-card h2 { font-size: 22px; margin-top: 8px; }
-.ck-top, .ck-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.ck-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.ck-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }
 .ck-k { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .ck-btn, .sh-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: 12px; border-radius: 10px; border: 0; background: #fc5810; color: #3b1a0e; font-weight: 700; font-size: 18px; }
-.ck-sec { min-height: 46px; border: 0; border-radius: 10px; background: #fff6eb; color: #3b1a0e; font-weight: 600; padding: 0 12px; }
+.ck-sec { min-height: 46px; border: 0; border-radius: 10px; background: #fff6eb; color: #3b1a0e; font-weight: 600; padding: 0 12px; white-space: nowrap; }
 .ck-note { font-size: 13px; margin: 10px 0 0; }
 .live { background: #fff6eb; border-radius: 99px; padding: 6px 10px; font-weight: 700; font-size: 13px; }
 .live i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #fc5810; margin-right: 6px; }
@@ -549,7 +550,13 @@ details > summary { cursor: pointer; }
 .av { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #f8e6d0; font-family: var(--hfont); }
 .fpill, .qpill { border-radius: 6px; padding: 6px 8px; font-size: 12px; font-weight: 700; background: #fc5810; }
 .qpill { background: #e6d2ab; }
-.hours-grid { display: grid; gap: 6px; margin-top: 16px; align-items: stretch; }
+.pfoot { margin-top: 14px; }
+.task-chip, .task-chip .meta, .task-chip .title, .wtop, .wtop .sub, .pt, .pt .nm { color: #3b1a0e; }
+.hours-scroll { overflow-x: auto; max-width: 100%; min-width: 0; }
+.hours-grid { display: grid; gap: 6px; margin-top: 16px; align-items: stretch; width: max-content; min-width: 100%; }
+.hours-cards { display: none; }
+.hours-scroll .hh.l, .hours-scroll .hp { position: sticky; left: 0; z-index: 2; background: #fff6eb; }
+.hours-scroll .hp { background: #fbead6; }
 .hours-row { display: contents; }
 .hh, .hp, .hc { background: transparent; }
 .hp, .hc { background: #fbead6; border-radius: 10px; padding: 8px; }
@@ -578,6 +585,10 @@ details > summary { cursor: pointer; }
   .day .dd { font-size: 18px; }
   .tcard { grid-template-columns: 54px 1fr; }
   .pgrid, .sum, .wgrid, .ptot { grid-template-columns: 1fr; }
-  .hours-grid { display: block; }
-  .hours-row { display: block; margin-bottom: 12px; }
+  .hours-scroll { display: none; }
+  .hours-cards { display: flex; flex-direction: column; gap: 12px; }
+  .hcard { background: #fbead6; border-radius: 12px; padding: 14px; }
+  .hcard h3 { font-size: 16px; margin-bottom: 8px; }
+  .hcard p { margin: 0 0 6px; font-weight: 600; }
+  .hcard .htot { margin-top: 8px; font-family: var(--hfont); }
 }

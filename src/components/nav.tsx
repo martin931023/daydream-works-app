@@ -44,7 +44,7 @@ export function MainNav({
     },
     {
       href: "/hours",
-      label: "Site & hours",
+      label: variant === "bottom" ? "Site" : "Site & hours",
       icon: ICONS.hours,
       test: "nav-hours",
       current: path.startsWith("/hours"),

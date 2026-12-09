@@ -535,8 +535,22 @@ export async function hoursSheet(
       if (!member) throw new AppError(404, "That project was not found.");
     }
   }
-  if (user.role === "TEAM_MEMBER" && query.personId && query.personId !== user.id) {
-    throw new AppError(404, "That person was not found.");
+  if (query.personId && query.personId !== user.id) {
+    if (user.role === "TEAM_MEMBER") throw new AppError(404, "That person was not found.");
+    if (user.role === "PROJECT_MANAGER") {
+      const onTheirProject = await prisma.project.findFirst({
+        where: {
+          projectManagerId: user.id,
+          ...(query.projectId ? { id: query.projectId } : {}),
+          OR: [
+            { projectManagerId: query.personId },
+            { members: { some: { userId: query.personId } } },
+          ],
+        },
+        select: { id: true },
+      });
+      if (!onTheirProject) throw new AppError(404, "That person was not found.");
+    }
   }
   const where = {
     AND: [

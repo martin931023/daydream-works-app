@@ -1,4 +1,8 @@
+import { PrismaClient } from "@prisma/client";
+import path from "path";
 import { expect, test } from "@playwright/test";
+import { ensureDemoClock } from "../prisma/seed-clock-demo";
+import { hashPassword } from "../src/lib/auth";
 import { createProject, expectOk, login, users } from "./helpers";
 
 test("clock-in, breaks, corrections, export, and isolation", async ({ page }) => {
@@ -80,6 +84,12 @@ test("clock-in, breaks, corrections, export, and isolation", async ({ page }) =>
   expect(csv).toContain("Far from site");
   expect(csv).toContain("Missed the clock-out");
 
+  const personId = String(far.userId);
+  await page.context().clearCookies();
+  await login(page.request, users.pm2.email);
+  const outside = await page.request.get(`/api/clock/hours?view=week&personId=${personId}&projectId=${project.id}`);
+  expect(outside.status()).toBe(404);
+
   await page.context().clearCookies();
   await login(page.request, users.member2.email);
   expect((await page.request.get(`/api/clock/${far.id}`)).status()).toBe(404);
@@ -132,4 +142,70 @@ test("a phone clock-in reads location only when the person clocks in", async ({ 
   expect(open.open.inNoLocation).toBe(false);
   expect(open.open.farFromSite).toBe(false);
   await context.close();
+});
+
+test("the hours sheet stays readable on a phone and the month grid scrolls inside the page", async ({ page }) => {
+  await login(page.request, users.pm1.email);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/hours?view=sheet&span=week");
+  await expect(page.getByRole("heading", { name: "Hours sheet" })).toBeVisible();
+  await expect(page.getByTestId("hours-scroll")).toBeHidden();
+  await expect(page.getByTestId("hours-cards")).toBeVisible();
+  await expect(page.getByTestId("hours-cards")).toContainText(/Mon|Tue|Wed|Thu|Fri|Sat|Sun/);
+  await expect(page.getByTestId("hours-cards")).toContainText("Total");
+  const phoneOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(phoneOverflow).toBeLessThanOrEqual(1);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/hours?view=sheet&span=month");
+  await expect(page.getByTestId("hours-scroll")).toBeVisible();
+  const widths = await page.evaluate(() => {
+    const scroller = document.querySelector("[data-testid=hours-scroll]");
+    return {
+      page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      grid: scroller ? scroller.scrollWidth - scroller.clientWidth : 0,
+    };
+  });
+  expect(widths.page).toBeLessThanOrEqual(1);
+  expect(widths.grid).toBeGreaterThan(40);
+});
+
+test("the demo clock top-up is idempotent", async () => {
+  const prisma = new PrismaClient({
+    datasources: { db: { url: `file:${path.resolve("prisma/test.db")}` } },
+  });
+  const passwordHash = await hashPassword("Test-password-1");
+  const people = [
+    ["hafiz.site@daydream.demo", "Hafiz Karim", "TEAM_MEMBER"],
+    ["aina.designer@daydream.demo", "Aina Yusuf", "TEAM_MEMBER"],
+    ["marcus.designer@daydream.demo", "Marcus Lee", "TEAM_MEMBER"],
+    ["daniel.pm@daydream.demo", "Daniel Ong", "PROJECT_MANAGER"],
+    ["lina.pm@daydream.demo", "Lina Rahman", "PROJECT_MANAGER"],
+  ] as const;
+  const ids: Record<string, string> = {};
+  for (const [email, name, role] of people) {
+    const row = await prisma.user.upsert({
+      where: { email },
+      update: {},
+      create: { email, name, role, passwordHash },
+    });
+    ids[email] = row.id;
+  }
+  async function project(code: string, managerId: string, name: string) {
+    const existing = await prisma.project.findUnique({ where: { code } });
+    if (existing) return existing;
+    return prisma.project.create({
+      data: { name, code, type: "RETAIL_INTERIOR", projectManagerId: managerId, colour: "terra" },
+    });
+  }
+  await project("DEMO-RETAIL", ids["lina.pm@daydream.demo"], "[Demo] Pavilion Boutique Fit-out");
+  await project("DEMO-POPUP", ids["daniel.pm@daydream.demo"], "[Demo] Mid Valley Pop-up Kiosk");
+  await project("DEMO-WINDOW", ids["lina.pm@daydream.demo"], "[Demo] Gardens Seasonal Window");
+  await ensureDemoClock(prisma);
+  const first = await prisma.clockEntry.count({ where: { note: { startsWith: "[Demo clock]" } } });
+  await ensureDemoClock(prisma);
+  const second = await prisma.clockEntry.count({ where: { note: { startsWith: "[Demo clock]" } } });
+  expect(second).toBe(first);
+  expect(first).toBeGreaterThan(0);
+  await prisma.$disconnect();
 });

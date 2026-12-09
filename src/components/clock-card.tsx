@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, send } from "./api";
 import { formatDistance } from "@/lib/geo";
@@ -36,6 +36,21 @@ type Suggestion = {
   taskTitle: string;
 } | null;
 
+function asOpen(row: Record<string, unknown>): OpenEntry {
+  return {
+    id: String(row.id),
+    projectName: String(row.projectName ?? ""),
+    projectColour: String(row.projectColour ?? ""),
+    projectInitials: String(row.projectInitials ?? ""),
+    siteAddress: typeof row.siteAddress === "string" ? row.siteAddress : null,
+    clockInLabel: String(row.clockInLabel ?? ""),
+    paidLabel: String(row.paidLabel ?? ""),
+    onBreak: Boolean(row.onBreak),
+    farFromSite: Boolean(row.farFromSite),
+    inNoLocation: Boolean(row.inNoLocation),
+  };
+}
+
 export function ClockCard({
   open,
   suggestion,
@@ -46,6 +61,10 @@ export function ClockCard({
   projects: ProjectOption[];
 }) {
   const router = useRouter();
+  const [live, setLive] = useState(open);
+  useEffect(() => {
+    setLive(open);
+  }, [open]);
   const [sheet, setSheet] = useState(false);
   const [projectId, setProjectId] = useState(suggestion?.id ?? projects[0]?.id ?? "");
   const [note, setNote] = useState("");
@@ -97,7 +116,8 @@ export function ClockCard({
     setPending(true);
     setError(null);
     try {
-      await send("/api/clock", { body: { projectId, ...point, farReason: reason, note } });
+      const created = await send("/api/clock", { body: { projectId, ...point, farReason: reason, note } });
+      setLive(asOpen(created));
       setSheet(false);
       router.refresh();
     } catch (err) {
@@ -112,7 +132,8 @@ export function ClockCard({
     setError(null);
     const here = await locate();
     try {
-      await send(url, { body: { ...(body as object), ...here } });
+      const updated = await send(url, { body: { ...(body as object), ...here } });
+      setLive(updated.clockOutAt ? null : asOpen(updated));
       router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong.");
@@ -121,26 +142,26 @@ export function ClockCard({
     }
   }
 
-  if (!projects.length && !open) return null;
+  if (!projects.length && !live) return null;
 
   return (
     <section className="clock-card" data-testid="clock-card">
       {error ? <p className="banner error" role="alert">{error}</p> : null}
-      {open ? (
+      {live ? (
         <>
           <div className="ck-top">
             <span className="ck-k">On site</span>
             <span className="live"><i /> Clocked in</span>
           </div>
-          <h2>{open.projectName}</h2>
-          <p className="since">Since {open.clockInLabel} · {open.paidLabel}</p>
-          {open.inNoLocation ? <p className="flagline">No location</p> : null}
-          {open.farFromSite ? <p className="flagline">Flagged far from site</p> : null}
+          <h2>{live.projectName}</h2>
+          <p className="since" suppressHydrationWarning>Since {live.clockInLabel} · {live.paidLabel}</p>
+          {live.inNoLocation ? <p className="flagline">No location</p> : null}
+          {live.farFromSite ? <p className="flagline">Flagged far from site</p> : null}
           <div className="ck-row">
-            <button type="button" className="ck-sec" disabled={pending} onClick={() => act(`/api/clock/${open.id}/break`, { action: open.onBreak ? "end" : "start" })}>
-              {open.onBreak ? "End break" : "Start break"}
+            <button type="button" className="ck-sec" disabled={pending} onClick={() => act(`/api/clock/${live.id}/break`, { action: live.onBreak ? "end" : "start" })}>
+              {live.onBreak ? "End break" : "Start break"}
             </button>
-            <button type="button" className="ck-btn" disabled={pending} onClick={() => act(`/api/clock/${open.id}/out`, {})}>Clock out</button>
+            <button type="button" className="ck-btn" disabled={pending} onClick={() => act(`/api/clock/${live.id}/out`, {})}>Clock out</button>
           </div>
         </>
       ) : (
@@ -149,7 +170,17 @@ export function ClockCard({
             <span className="ck-k">Today on site</span>
             {suggestion ? <span className="mini">From today’s task</span> : null}
           </div>
-          <h2>{suggestion?.taskTitle ?? "Clock in"}</h2>
+          <h2>{suggestion?.taskTitle ?? "Today on site"}</h2>
+          {suggestion ? null : (
+            <label className="field">
+              <span>Project</span>
+              <select aria-label="Project" value={projectId} onChange={(event) => setProjectId(event.target.value)}>
+                {projects.map((item) => (
+                  <option key={item.id} value={item.id}>{item.name}</option>
+                ))}
+              </select>
+            </label>
+          )}
           {project ? (
             <p className="where">
               <span className="pchip" style={{ background: project.colour }}>{project.initials}</span>

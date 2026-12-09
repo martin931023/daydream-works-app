@@ -1,5 +1,11 @@
 import { PrismaClient } from "@prisma/client";
 
+// Prisma resolves a SQLite URL relative to the prisma/ folder.
+// file:./demo.db is prisma/demo.db. file:./prisma/demo.db is not: it looks for prisma/prisma/demo.db.
+if (!process.env.DATABASE_URL) {
+  process.env.DATABASE_URL = "file:./demo.db";
+}
+
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 export const prisma =

@@ -44,7 +44,7 @@ Copy `.env.example`. Do not commit `.env`. None of these are exposed to the brow
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | `file:./dev.db` for SQLite. A `postgres://` or `postgresql://` URL switches the app to Postgres. |
+| `DATABASE_URL` | yes | `file:./dev.db` for local SQLite. If unset, the app uses `file:./demo.db` (`prisma/demo.db`). A `postgres://` or `postgresql://` URL switches the app to Postgres. |
 | `APP_URL` | yes | Public origin used when a director copies an invite link, with no trailing slash. Example: `http://localhost:3000`. |
 | `STORAGE_DIR` | yes | Private file directory, outside `public/`. Relative paths are from the project root. Example: `./storage`. |
 | `STORAGE_DRIVER` | yes | `local` is the only driver in v1. |
@@ -106,6 +106,46 @@ Point `DATABASE_URL` at the new database and run the same command. No applicatio
 ## Files later
 
 `src/lib/files/store.ts` is the storage interface. v1 writes to `STORAGE_DIR`. An S3 or R2 driver can implement the same interface and be selected with `STORAGE_DRIVER` without changing the routes. Do not set another driver until that code exists; the app will refuse to start it.
+
+## Deploy to Render (trial)
+
+A free Render web service. Node.js 22 is required (`engines.node` is `22.x`). Render sets `PORT` and the process listens on `0.0.0.0` and that port.
+
+The free instance disk does not keep files. The start command migrates and seeds on every boot, so `[Demo]` data comes back after a restart. Uploads and any records you add do not survive a new deploy or a spin-down.
+
+Build command:
+
+```bash
+npm ci && npx prisma generate && npm run build
+```
+
+Start command:
+
+```bash
+npx prisma migrate deploy && npm run db:seed && next start -H 0.0.0.0 -p $PORT
+```
+
+`npm run start:render` is the same start command. `npm run db:seed` upserts the demo accounts and replaces only projects whose codes are `DEMO-RETAIL`, `DEMO-POPUP`, and `DEMO-WINDOW`. Running it again does not add a second copy.
+
+Set these in the Render dashboard. Do not commit them, and do not put a secret in the repository. There is no session secret to set: a sign-in creates a random token and the database stores only its hash.
+
+| Variable | Suggested value |
+| --- | --- |
+| `DATABASE_URL` | `file:./demo.db` |
+| `APP_URL` | `https://<your-service>.onrender.com` |
+| `STORAGE_DIR` | `./storage` |
+| `STORAGE_DRIVER` | `local` |
+| `NODE_ENV` | `production` (Render sets this) |
+| `PORT` | Set by Render. Do not hardcode it. |
+| `NPM_CONFIG_PRODUCTION` | `false` |
+
+`DATABASE_URL` is resolved relative to the `prisma/` folder, so `file:./demo.db` is the file `prisma/demo.db`. `file:./prisma/demo.db` does not open: Prisma looks for `prisma/prisma/demo.db`. If `DATABASE_URL` is unset, the app uses `file:./demo.db`.
+
+`APP_URL` has no trailing slash. When it starts with `https://`, the session cookie is marked Secure. Use the service's `onrender.com` origin.
+
+`NPM_CONFIG_PRODUCTION=false` makes `npm ci` install `prisma`, `tsx`, and `typescript`. The build and the seed need them. Render's `NODE_ENV=production` would otherwise skip those packages.
+
+`SEED_DEMO` is set by `npm run db:seed`. Leave it unset in the dashboard. The demo password is the fictional one in the Demo data section above. It is not a production secret.
 
 ## Hosting it for the team
 

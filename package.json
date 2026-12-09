@@ -2,10 +2,14 @@
   "name": "daydream-works",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/prisma.mjs generate && next build",
-    "start": "next start",
+    "start": "next start -H 0.0.0.0 -p ${PORT:-3000}",
+    "start:render": "npx prisma migrate deploy && npm run db:seed && next start -H 0.0.0.0 -p $PORT",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "db:generate": "node scripts/prisma.mjs generate",

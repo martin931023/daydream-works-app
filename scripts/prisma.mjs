@@ -9,7 +9,7 @@ if (command !== "generate" && command !== "push") {
   process.exit(1);
 }
 
-const url = process.env.DATABASE_URL || "file:./dev.db";
+const url = process.env.DATABASE_URL || "file:./demo.db";
 const provider = /^postgres(ql)?:/i.test(url) ? "postgresql" : "sqlite";
 const source = fs.readFileSync("prisma/schema.prisma", "utf8");
 if (!/provider\s*=\s*"(sqlite|postgresql)"/.test(source)) {

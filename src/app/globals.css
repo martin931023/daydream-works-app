@@ -1,6 +1,6 @@
 :root {
   --bg: #fff6eb;
-  --side: #6b2e14;
+  --side: #b83a00;
   --surface: #f8e6d0;
   --ink: #3b1a0e;
   --muted: #7a4a35;
@@ -12,8 +12,9 @@
   --alert-soft: #f1d2b6;
   --todo-bg: #e9d2b6;
   --todo-fg: #3b1a0e;
-  --doing-bg: #6b2e14;
-  --doing-fg: #fff6eb;
+  --doing-bg: #f8d8c4;
+  --doing-fg: #b83a00;
+  --marker-today: #e8743f;
   --review-bg: #f2c58c;
   --review-fg: #3b1a0e;
   --done-bg: #cbd6a8;
@@ -29,8 +30,8 @@
   --field: #f8e6d0;
   --chip: #f8e6d0;
   --nav-on: #fff6eb;
-  --nav-on-ink: #3b1a0e;
-  --btn2-bg: #3b1a0e;
+  --nav-on-ink: #b83a00;
+  --btn2-bg: #b83a00;
   --btn2-ink: #fff6eb;
   --hfont: "Unbounded", system-ui, sans-serif;
   --bfont: "Inter", system-ui, sans-serif;
@@ -306,7 +307,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-radius: 3px;
   flex: none;
 }
-.section.sec-today > h2::before { background: var(--side); }
+.section.sec-today > h2::before { background: var(--marker-today); }
+.section.sec-blocked > h2::before { background: var(--accent); }
 .section.sec-upcoming > h2::before, .section.sec-review > h2::before, .section.sec-milestones > h2::before { background: #f2c58c; }
 .section.sec-updates > h2::before { background: var(--done-bg); }
 

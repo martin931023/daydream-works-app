@@ -47,7 +47,7 @@ export default async function OverviewPage() {
           </div>
         )}
       </section>
-      <section className="section sec-today" data-testid="overview-blocked">
+      <section className="section sec-blocked" data-testid="overview-blocked">
         <h2>Blocked — help needed</h2>
         {data.blocked.length === 0 ? <p className="muted">Nobody is blocked.</p> : (
           <div className="stack">

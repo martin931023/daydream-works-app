@@ -273,6 +273,30 @@ test("accounts are invite-only and due dates stay on the calendar date", async (
   await open.close();
 });
 
+test("renovation and event activation projects save and show their labels", async ({ page }) => {
+  await login(page.request, users.pm1.email);
+  const me = await expectOk(await page.request.get("/api/auth/me"));
+  const cases = [
+    ["RENOVATION", "Renovation"],
+    ["EVENT_ACTIVATION", "Event / activation"],
+  ] as const;
+  for (const [type, label] of cases) {
+    const created = await expectOk(
+      await page.request.post("/api/projects", {
+        data: {
+          name: `${type} ${Date.now()}`,
+          projectManagerId: me.user.id,
+          type,
+        },
+      }),
+    );
+    const project = await expectOk(await page.request.get(`/api/projects/${created.id}`));
+    expect(project.type).toBe(type);
+    await page.goto(`/projects/${created.id}`);
+    await expect(page.getByText(`${label} · Active`)).toBeVisible();
+  }
+});
+
 test("search stays inside the projects a person can see", async ({ browser }) => {
   const pm = await browser.newContext();
   const other = await browser.newContext();

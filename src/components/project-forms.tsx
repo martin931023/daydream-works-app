@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FILE_TOO_LARGE_MESSAGE, MAX_FILE_LABEL, fileTooLarge } from "@/lib/files/limits";
+import { PROJECT_TYPES } from "@/lib/labels";
 import { ApiError, send } from "./api";
 import { labelRole, labelState, labelType } from "./display";
 
@@ -68,7 +69,7 @@ export function NewProjectForm({
       <label className="field">
         <span>Project type</span>
         <select name="type" defaultValue="RETAIL_INTERIOR">
-          {["RETAIL_INTERIOR", "POPUP_KIOSK", "VISUAL_MERCHANDISING", "OTHER"].map((type) => (
+          {PROJECT_TYPES.map((type) => (
             <option key={type} value={type}>{labelType(type)}</option>
           ))}
         </select>
@@ -276,7 +277,7 @@ export function ProjectInfoForm({
       <label className="field">
         <span>Project type</span>
         <select name="type" defaultValue={project.type}>
-          {["RETAIL_INTERIOR", "POPUP_KIOSK", "VISUAL_MERCHANDISING", "OTHER"].map((type) => (
+          {PROJECT_TYPES.map((type) => (
             <option key={type} value={type}>{labelType(type)}</option>
           ))}
         </select>

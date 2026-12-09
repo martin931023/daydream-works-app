@@ -11,6 +11,8 @@ export const PROJECT_TYPES = [
   "RETAIL_INTERIOR",
   "POPUP_KIOSK",
   "VISUAL_MERCHANDISING",
+  "RENOVATION",
+  "EVENT_ACTIVATION",
   "OTHER",
 ] as const;
 export type ProjectType = (typeof PROJECT_TYPES)[number];
@@ -19,6 +21,8 @@ export const PROJECT_TYPE_LABEL: Record<ProjectType, string> = {
   RETAIL_INTERIOR: "Retail interior",
   POPUP_KIOSK: "Pop-up / kiosk",
   VISUAL_MERCHANDISING: "Visual merchandising",
+  RENOVATION: "Renovation",
+  EVENT_ACTIVATION: "Event / activation",
   OTHER: "Other",
 };
 

@@ -77,7 +77,7 @@ export default async function MyWorkPage({
             <div key={date} className={`day ${tone}`}>
               <div className="dn">{weekdayShort(date)}</div>
               <div className="dd">{Number(date.slice(8))}</div>
-              <div className="dots">{colours.slice(0, 4).map((colour) => <i key={colour} className="dot" style={{ background: date === today ? "#FFF6EB" : colour }} />)}</div>
+              <div className="dots">{colours.slice(0, 4).map((colour) => <i key={colour} className="dot" style={{ background: date === today ? "#ffffff" : colour }} />)}</div>
               <div className={`ct${late ? " late" : ""}`}>{tasks.length === 0 ? "Free" : late ? `${late} late` : `${tasks.length} due`}</div>
             </div>
           );

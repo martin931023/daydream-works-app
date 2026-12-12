@@ -1,10 +1,10 @@
 export const PROJECT_COLOURS = [
-  { id: "terra", label: "Terracotta", hex: "#EBA98C" },
-  { id: "apricot", label: "Apricot", hex: "#FFC47E" },
-  { id: "sand", label: "Sand", hex: "#E6D2AB" },
-  { id: "peach", label: "Peach", hex: "#FFD6C2" },
-  { id: "blush", label: "Blush", hex: "#F3C7B8" },
-  { id: "clay", label: "Clay", hex: "#F6C9A0" },
+  { id: "terra", label: "Slate", hex: "#C5D5E0" },
+  { id: "apricot", label: "Mist", hex: "#D5E4E2" },
+  { id: "sand", label: "Sea", hex: "#D9E2EA" },
+  { id: "peach", label: "Ice", hex: "#E4EEF3" },
+  { id: "blush", label: "Steel", hex: "#C9D8E4" },
+  { id: "clay", label: "Lagoon", hex: "#D0E0DC" },
 ] as const;
 
 export type ProjectColourId = (typeof PROJECT_COLOURS)[number]["id"];

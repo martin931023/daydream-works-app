@@ -63,13 +63,13 @@ async function OnSite() {
       <div className="sum">
         <div className="stile t-over"><div className="l">On site now</div><div className="n">{data.onSite}</div><div className="s">Across {shown.length} project{shown.length === 1 ? "" : "s"}</div></div>
         <div className="stile t-week"><div className="l">Expected, not clocked in</div><div className="n">{data.expected}</div><div className="s">A task is due today</div></div>
-        <div className="stile" style={{ background: "#FFD6C2" }}><div className="l">Flags</div><div className="n">{data.flags}</div><div className="s">Far, no location, or still open</div></div>
+        <div className="stile t-week"><div className="l">Flags</div><div className="n">{data.flags}</div><div className="s">Far, no location, or still open</div></div>
       </div>
       <div className="wgrid">
         {shown.map((project) => (
           <article key={project.id} className="wcard" data-testid="site-card">
             <div className="wtop" style={{ background: project.colour }}>
-              <span className="pchip" style={{ background: "#FFF6EB" }}>{project.initials}</span>
+              <span className="pchip" style={{ background: "#ffffff" }}>{project.initials}</span>
               <div>
                 <h3><NameCode name={project.name} code={project.code} /></h3>
                 <div className="sub">{project.siteAddress ?? "No site address"} · PM {project.managerName}</div>
@@ -226,7 +226,7 @@ async function Sheet({
       <div className="ptot">
         {data.projects.map((project) => (
           <div key={project.id} className="pt" style={{ background: project.colour }}>
-            <div className="nm"><span className="pchip" style={{ background: "#FFF6EB" }}>{project.initials}</span><NameCode name={project.name} code={project.code} /></div>
+            <div className="nm"><span className="pchip" style={{ background: "#ffffff" }}>{project.initials}</span><NameCode name={project.name} code={project.code} /></div>
             <div className="n">{project.paidLabel}</div>
             <div>{project.people.join(", ")}</div>
           </div>

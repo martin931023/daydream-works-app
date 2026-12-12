@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FILE_TOO_LARGE_MESSAGE, MAX_FILE_LABEL, fileTooLarge } from "@/lib/files/limits";
 import { parseLatLng } from "@/lib/geo";
+import { PROJECT_COLOURS } from "@/lib/colour";
 import { PROJECT_TYPES } from "@/lib/labels";
 import { ApiError, send } from "./api";
 import { labelRole, labelState, labelType } from "./display";
@@ -311,8 +312,8 @@ export function ProjectInfoForm({
       <label className="field">
         <span>Colour</span>
         <select name="colour" defaultValue={project.colour ?? "terra"}>
-          {["terra", "apricot", "sand", "peach", "blush", "clay"].map((colour) => (
-            <option key={colour} value={colour}>{colour}</option>
+          {PROJECT_COLOURS.map((colour) => (
+            <option key={colour.id} value={colour.id}>{colour.label}</option>
           ))}
         </select>
       </label>

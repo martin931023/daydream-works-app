@@ -57,6 +57,16 @@ export async function ensureClaims(db: typeof prisma = prisma) {
       addedCodes += 1;
     }
   }
+  const withoutCode = await db.project.findMany({ where: { code: null } });
+  for (const project of withoutCode) {
+    if (project.name.trim().toLowerCase() !== "residential") continue;
+    const taken = await db.project.findUnique({ where: { code: "DEMO-RESI" } });
+    if (taken && taken.id !== project.id) continue;
+    await db.project.update({
+      where: { id: project.id },
+      data: { code: "DEMO-RESI", demo: true },
+    });
+  }
   await db.project.updateMany({
     where: {
       demo: false,

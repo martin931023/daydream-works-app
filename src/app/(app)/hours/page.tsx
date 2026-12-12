@@ -150,7 +150,8 @@ async function Sheet({
         <button className="btn btn-secondary" type="submit">Apply</button>
       </form>
       <p className="muted">{formatDisplayDate(data.from)} – {formatDisplayDate(data.to)}</p>
-      <div className="hours-scroll" data-testid="hours-scroll">
+      {span === "month" ? <p className="scroll-cue">Scroll sideways to see every day.</p> : null}
+      <div className="hours-scroll" data-testid="hours-scroll" tabIndex={0} aria-label="Hours by day. Scroll sideways for more days.">
         <div className="hours-grid" style={{ gridTemplateColumns: `180px repeat(${data.dates.length}, minmax(72px, 1fr)) 96px` }}>
           <div className="hh l">Person</div>
           {data.dates.map((date) => (

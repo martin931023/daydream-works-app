@@ -12,7 +12,7 @@ import { taskQuerySchema } from "@/lib/validators";
 
 export const metadata = { title: "My Work" };
 
-const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export default async function MyWorkPage({
   searchParams,
@@ -116,7 +116,7 @@ export default async function MyWorkPage({
           <a className="btn btn-quiet" href="/">Clear</a>
         </form>
       </details>
-      <Group testId="section-overdue" title="Overdue" tone="over" tasks={work.overdue} empty={<Empty title="Nothing overdue, nice" body="Overdue work will show here." />} />
+      <Group testId="section-overdue" title="Overdue" tone="over" tasks={work.overdue} empty={<Empty title="Nothing overdue" body="Overdue work will show here." />} />
       <Group
         testId="section-today"
         title="Today"

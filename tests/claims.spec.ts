@@ -98,5 +98,36 @@ test("the claims top-up is idempotent and stays off real codes", async () => {
   expect(demoClaims).toBeGreaterThan(0);
   expect(onReal).toBe(0);
   expect(demoUser.email).toContain("daydream.demo");
+  const tagged = await prisma.project.findUnique({ where: { code: "DEMO-RESI" } });
+  if (!tagged) {
+    const open = await prisma.project.findFirst({ where: { name: "Residential", code: null } });
+    if (!open) {
+      await prisma.project.create({
+        data: { name: "Residential", type: "OTHER", projectManagerId: director.id },
+      });
+    }
+  }
+  await ensureClaims(prisma);
+  const residential = await prisma.project.findMany({ where: { code: "DEMO-RESI" } });
+  expect(residential).toHaveLength(1);
+  expect(residential[0]?.name).toBe("Residential");
+  expect(residential[0]?.demo).toBe(true);
+  await ensureClaims(prisma);
+  expect(await prisma.project.count({ where: { code: "DEMO-RESI" } })).toBe(1);
   await prisma.$disconnect();
+});
+
+test("a designer opens project codes instead of a loading shell", async ({ page }) => {
+  await login(page.request, users.member1.email);
+  const response = await page.goto("/project-codes");
+  expect(response?.ok()).toBeTruthy();
+  await expect(page.getByRole("heading", { name: "Project codes" })).toBeVisible();
+  await expect(page.getByText("Job codes you can claim against.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add code" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Edit" })).toHaveCount(0);
+  const html = await page.content();
+  expect(html).toContain("Project codes");
+  expect(html).not.toBe("Loading…");
+  const denied = await page.request.post("/api/project-codes", { data: { code: "26-ZZ-222", name: "Nope" } });
+  expect(denied.status()).toBe(403);
 });

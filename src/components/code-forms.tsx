@@ -44,24 +44,26 @@ export function CodeRow({
   code,
   name,
   active,
+  readOnly = false,
 }: {
   id: string;
   code: string | null;
   name: string;
   active: boolean;
+  readOnly?: boolean;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  if (!editing) {
+  if (!editing || readOnly) {
     return (
       <div className="code-row">
         <div>
-          <strong className="code-mark">{code}</strong>
+          {code ? <strong className="code-mark">{code}</strong> : <span className="muted">No code</span>}
           <span className="code-name">{name}</span>
           {active ? null : <span className="pill">Inactive</span>}
         </div>
-        <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>Edit</button>
+        {readOnly ? null : <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>Edit</button>}
       </div>
     );
   }

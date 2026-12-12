@@ -170,8 +170,13 @@ export function ClockCard({
             <span className="ck-k">Today on site</span>
             {suggestion ? <span className="mini">From today’s task</span> : null}
           </div>
-          <h2>{suggestion?.taskTitle ?? "Today on site"}</h2>
-          {suggestion ? null : (
+          <h2>{suggestion ? suggestion.taskTitle : "Clock in"}</h2>
+          {suggestion ? (
+            <p className="where">
+              <span className="pchip" style={{ background: suggestion.colour }}>{suggestion.initials}</span>
+              {suggestion.name}
+            </p>
+          ) : (
             <label className="field">
               <span>Project</span>
               <select aria-label="Project" value={projectId} onChange={(event) => setProjectId(event.target.value)}>
@@ -181,13 +186,7 @@ export function ClockCard({
               </select>
             </label>
           )}
-          {project ? (
-            <p className="where">
-              <span className="pchip" style={{ background: project.colour }}>{project.initials}</span>
-              {project.name}
-            </p>
-          ) : null}
-          {project?.siteAddress ? <p className="site">{project.siteAddress}</p> : null}
+          {(suggestion?.siteAddress ?? project?.siteAddress) ? <p className="site">{suggestion?.siteAddress ?? project?.siteAddress}</p> : null}
           <button type="button" className="ck-btn" data-testid="clock-in" disabled={pending || !projectId} onClick={openSheet}>Clock in</button>
           <p className="ck-note">Your location is saved only when you clock in or out.</p>
         </>

@@ -19,9 +19,9 @@ function checkedCode(value: string) {
   return code;
 }
 
-export async function listProjectCodes(user: SessionUser) {
-  assertManager(user);
-  const where = user.role === "ADMIN" ? {} : { projectManagerId: user.id };
+export async function listProjectCodes(user: SessionUser, access: "manage" | "read" = "manage") {
+  if (access === "manage") assertManager(user);
+  const where = access === "read" || user.role === "ADMIN" ? {} : { projectManagerId: user.id };
   const projects = await prisma.project.findMany({
     where,
     select: { id: true, code: true, name: true, codeActive: true, demo: true },

@@ -1,13 +1,18 @@
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const KL_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+/** Asia/Kuala_Lumpur is UTC+8 all year. Shift once so server and browser print the same text. */
+function klShifted(date: Date): Date {
+  return new Date(date.getTime() + KL_OFFSET_MS);
+}
 
 /** Calendar date in Asia/Kuala_Lumpur as YYYY-MM-DD. Never uses UTC midnight shifting. */
 export function klToday(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kuala_Lumpur",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now);
+  const shifted = klShifted(now);
+  const year = shifted.getUTCFullYear();
+  const month = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(shifted.getUTCDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export function isValidDateOnly(value: string): boolean {
@@ -30,22 +35,24 @@ export function addDays(iso: string, days: number): string {
 
 const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+const WEEKDAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
 export function formatLongDate(iso: string): string {
   if (!isValidDateOnly(iso)) return iso;
   const [year, month, day] = iso.split("-").map(Number);
-  const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }).format(
-    new Date(Date.UTC(year, month - 1, day)),
-  );
-  return `${weekday}, ${day} ${MONTHS_LONG[month - 1]} ${year}`;
+  return `${WEEKDAYS_LONG[weekdayIndex(iso)]}, ${day} ${MONTHS_LONG[month - 1]} ${year}`;
 }
 
 export function greetingFor(now = new Date()) {
-  const hour = Number(
-    new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kuala_Lumpur", hour: "2-digit", hourCycle: "h23" }).format(now),
-  );
+  const hour = klShifted(now).getUTCHours();
   if (hour < 12) return "Morning";
   if (hour < 17) return "Afternoon";
   return "Evening";
+}
+
+export function formatTimeKL(date: Date): string {
+  const shifted = klShifted(date);
+  return `${String(shifted.getUTCHours()).padStart(2, "0")}:${String(shifted.getUTCMinutes()).padStart(2, "0")}`;
 }
 
 export function formatDisplayDate(iso: string): string {
@@ -56,17 +63,11 @@ export function formatDisplayDate(iso: string): string {
 }
 
 export function formatDateTimeKL(date: Date): string {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kuala_Lumpur",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
-  return `${get("day")} ${get("month")} ${get("year")}, ${get("hour")}:${get("minute")}`;
+  const shifted = klShifted(date);
+  const day = String(shifted.getUTCDate()).padStart(2, "0");
+  const month = MONTHS[shifted.getUTCMonth()] ?? "";
+  const year = shifted.getUTCFullYear();
+  return `${day} ${month} ${year}, ${formatTimeKL(date)}`;
 }
 
 export function isOverdue(dueDate: string, status: string, today = klToday()): boolean {

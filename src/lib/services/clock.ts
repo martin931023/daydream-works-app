@@ -2,7 +2,7 @@ import { prisma } from "../db";
 import { AppError } from "../errors";
 import type { SessionUser } from "../auth";
 import { colourHex, projectInitials } from "../colour";
-import { addDays, formatDateTimeKL, klToday, startOfMonth, startOfWeekMonday, endOfMonth } from "../dates";
+import { addDays, formatDateTimeKL, formatTimeKL, klToday, startOfMonth, startOfWeekMonday, endOfMonth } from "../dates";
 import { distanceMetres } from "../geo";
 import { formatDecimalHours, formatDuration, formatHmm, paidMilliseconds } from "../hours";
 import { notify } from "./notify";
@@ -19,14 +19,7 @@ const FORGOT_MS = 14 * 60 * 60 * 1000;
 type EntryRow = Awaited<ReturnType<typeof loadEntry>>;
 
 function klClock(date: Date) {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kuala_Lumpur",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "00";
-  return `${get("hour")}:${get("minute")}`;
+  return formatTimeKL(date);
 }
 
 function forgotOpen(entry: { clockOutAt: Date | null; clockInAt: Date; workDate: string; forgotClockOut: boolean }, now: Date) {

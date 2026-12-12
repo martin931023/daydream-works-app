@@ -45,6 +45,7 @@ async function loadEntry(id: string) {
         select: {
           id: true,
           name: true,
+          code: true,
           colour: true,
           siteAddress: true,
           siteLatitude: true,
@@ -95,6 +96,7 @@ function present(user: SessionUser, entry: NonNullable<EntryRow>, now = new Date
     role: entry.user.role,
     projectId: entry.projectId,
     projectName: entry.project.name,
+    projectCode: entry.project.code,
     projectColour: colourHex(entry.project.colour),
     projectInitials: projectInitials(entry.project.name),
     siteAddress: entry.project.siteAddress,
@@ -440,6 +442,7 @@ export async function whosOnSite(user: SessionUser) {
         select: {
           id: true,
           name: true,
+          code: true,
           colour: true,
           siteAddress: true,
           siteLatitude: true,
@@ -472,6 +475,7 @@ export async function whosOnSite(user: SessionUser) {
     return {
       id: project.id,
       name: project.name,
+      code: project.code,
       colour: colourHex(project.colour),
       initials: projectInitials(project.name),
       siteAddress: project.siteAddress,
@@ -569,6 +573,7 @@ export async function hoursSheet(
         select: {
           id: true,
           name: true,
+          code: true,
           colour: true,
           siteAddress: true,
           siteLatitude: true,
@@ -600,11 +605,12 @@ export async function hoursSheet(
     const totalMs = mine.reduce((sum, row) => sum + row.paidMs, 0);
     return { ...person, days, totalMs, totalLabel: formatDuration(totalMs) };
   });
-  const projectTotals = new Map<string, { id: string; name: string; colour: string; initials: string; paidMs: number; people: Set<string> }>();
+  const projectTotals = new Map<string, { id: string; name: string; code: string | null; colour: string; initials: string; paidMs: number; people: Set<string> }>();
   for (const row of presented) {
     const current = projectTotals.get(row.projectId) ?? {
       id: row.projectId,
       name: row.projectName,
+      code: row.projectCode,
       colour: row.projectColour,
       initials: row.projectInitials,
       paidMs: 0,

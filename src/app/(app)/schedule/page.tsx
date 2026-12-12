@@ -180,6 +180,7 @@ function DayCell({
           id: string;
           title: string;
           projectName: string;
+          projectCode?: string | null;
           projectColour?: string;
           status: string;
           blocked: boolean;
@@ -204,7 +205,7 @@ function DayCell({
         task.visible ? (
           <a key={task.id} className="task-chip" href={`/tasks/${task.id}`} style={task.projectColour ? { background: colourHex(task.projectColour) } : undefined}>
             <span className="title">{task.title}</span>
-            <span className="meta">{task.projectName}</span>
+            <span className="meta">{task.projectName}{task.projectCode ? <span className="code-mark">{task.projectCode}</span> : null}</span>
             <span className="pill-inline">
               <StatusPill status={task.status} />
               {task.blocked ? <span className="pill pill-blocked">Blocked</span> : null}

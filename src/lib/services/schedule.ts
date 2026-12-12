@@ -147,6 +147,7 @@ export async function getSchedule(
           select: {
             id: true,
             name: true,
+            code: true,
             colour: true,
             projectManagerId: true,
             members: { select: { userId: true } },
@@ -210,6 +211,7 @@ export async function getSchedule(
           title: task.title,
           projectId: task.project.id,
           projectName: task.project.name,
+          projectCode: task.project.code,
           projectColour: task.project.colour,
           status: task.status,
           blocked: task.blocked,
@@ -299,6 +301,7 @@ type TaskCell =
       title: string;
       projectId: string;
       projectName: string;
+      projectCode: string | null;
       projectColour: string;
       status: string;
       blocked: boolean;

@@ -1,3 +1,39 @@
+export const CLAIM_CATEGORIES = [
+  "TRANSPORT",
+  "PARKING_TOLL",
+  "MATERIALS",
+  "MEALS",
+  "ACCOMMODATION",
+  "OTHER",
+] as const;
+export type ClaimCategory = (typeof CLAIM_CATEGORIES)[number];
+
+export const CLAIM_CATEGORY_LABEL: Record<ClaimCategory, string> = {
+  TRANSPORT: "Transport",
+  PARKING_TOLL: "Parking & toll",
+  MATERIALS: "Materials",
+  MEALS: "Meals",
+  ACCOMMODATION: "Accommodation",
+  OTHER: "Other",
+};
+
+export const CLAIM_STATUSES = ["SUBMITTED", "APPROVED", "REJECTED", "PAID", "WITHDRAWN"] as const;
+export type ClaimStatus = (typeof CLAIM_STATUSES)[number];
+
+export const CLAIM_STATUS_LABEL: Record<ClaimStatus, string> = {
+  SUBMITTED: "Submitted",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+  PAID: "Paid",
+  WITHDRAWN: "Withdrawn",
+};
+
+export const PROJECT_CODE_PATTERN = /^\d{2}-[A-Z0-9]{2,4}-\d{3}$/;
+
+export function normaliseProjectCode(value: string) {
+  return value.trim().toUpperCase();
+}
+
 export const LEAVE_TYPES = ["ANNUAL", "MEDICAL", "OTHER"] as const;
 export type LeaveType = (typeof LEAVE_TYPES)[number];
 

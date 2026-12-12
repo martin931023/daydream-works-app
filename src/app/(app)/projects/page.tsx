@@ -55,7 +55,7 @@ export default async function ProjectsPage({
                 </div>
                 <div className="pbody">
                   <div className="ptop">
-                    <h2>{project.name}</h2>
+                    <h2>{project.name}{project.code ? <span className="code-mark">{project.code}</span> : null}</h2>
                     <span className="pill">{labelState(project.state)}</span>
                   </div>
                   <p className="ptype">

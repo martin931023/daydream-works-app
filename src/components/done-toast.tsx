@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Flower } from "./flower";
 import { send } from "./api";
 
 type Toast = { taskId: string; title: string };
@@ -29,7 +28,6 @@ export function DoneToast() {
   if (!toast) return null;
   return (
     <div className="done-toast" role="status">
-      <span className="done-flower"><Flower small /></span>
       <span>
         <b>Done</b>
         <span>{toast.title}</span>

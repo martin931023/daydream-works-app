@@ -5,6 +5,8 @@ import { formatDisplayDate } from "@/lib/dates";
 import { orNotFound } from "@/lib/page";
 import { listDirectory } from "@/lib/services/accounts";
 import { listFiles } from "@/lib/services/files";
+import { claimsTotalForProject } from "@/lib/services/claims";
+import { formatRM } from "@/lib/money";
 import { getProject, recentActivity } from "@/lib/services/projects";
 import { listTasks } from "@/lib/services/tasks";
 import { taskQuerySchema } from "@/lib/validators";
@@ -37,6 +39,7 @@ export default async function ProjectPage({
   const sp = await searchParams;
   const tab = firstParam(sp.tab) || "tasks";
   const project = await orNotFound(getProject(user, id));
+  const claimsCents = await claimsTotalForProject(user, id);
   const people = [
     { id: project.projectManager.id, name: project.projectManager.name },
     ...project.members.filter((member) => member.id !== project.projectManager.id),
@@ -47,10 +50,11 @@ export default async function ProjectPage({
       {project.demo ? <p className="demo-flag">Fictional sample project</p> : null}
       <div className="page-head">
         <div>
-          <h1>{project.name}</h1>
+          <h1>{project.name}{project.code ? <span className="code-mark">{project.code}</span> : null}</h1>
           <p className="lede">
             {labelType(project.type)} · {labelState(project.state)} · Project manager: {project.projectManager.name}
           </p>
+          <p>{user.role === "TEAM_MEMBER" ? "Your claims" : "Claims"}: {formatRM(claimsCents)}</p>
         </div>
       </div>
       <div className="tabs">

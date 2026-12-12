@@ -25,7 +25,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `rm -rf storage-test && rm -f prisma/test.db prisma/test.db-journal prisma/test.db-wal prisma/test.db-shm && node scripts/prisma.mjs push && npx tsx tests/seed-users.ts && npx tsx prisma/seed-clock-demo.ts && npx next dev --port ${port}`,
+    command: `rm -rf storage-test && rm -f prisma/test.db prisma/test.db-journal prisma/test.db-wal prisma/test.db-shm && node scripts/prisma.mjs push && npx tsx tests/seed-users.ts && npx tsx prisma/seed-clock-demo.ts && npx tsx prisma/seed-claims.ts && npx next dev --port ${port}`,
     url: `${testEnv.APP_URL}/login`,
     reuseExistingServer: false,
     timeout: 180_000,

@@ -66,7 +66,7 @@ async function OnSite() {
             <div className="wtop" style={{ background: project.colour }}>
               <span className="pchip" style={{ background: "#FFF6EB" }}>{project.initials}</span>
               <div>
-                <h3>{project.name}</h3>
+                <h3>{project.name}{project.code ? <span className="code-mark">{project.code}</span> : null}</h3>
                 <div className="sub">{project.siteAddress ?? "No site address"} · PM {project.managerName}</div>
               </div>
             </div>
@@ -208,7 +208,7 @@ async function Sheet({
       <div className="ptot">
         {data.projects.map((project) => (
           <div key={project.id} className="pt" style={{ background: project.colour }}>
-            <div className="nm"><span className="pchip" style={{ background: "#FFF6EB" }}>{project.initials}</span>{project.name}</div>
+            <div className="nm"><span className="pchip" style={{ background: "#FFF6EB" }}>{project.initials}</span>{project.name}{project.code ? <span className="code-mark">{project.code}</span> : null}</div>
             <div className="n">{project.paidLabel}</div>
             <div>{project.people.join(", ")}</div>
           </div>

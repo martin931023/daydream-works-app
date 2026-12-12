@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { ClockCard } from "@/components/clock-card";
 import { KlHero } from "@/components/kl-hero";
 import { Due, Empty, StatusPill, firstParam, labelStatus } from "@/components/display";
-import { Flower } from "@/components/flower";
 import { colourHex, projectInitials } from "@/lib/colour";
 import { addDays, formatDisplayDate, formatLongDate, greetingFor, klToday, startOfWeekMonday, weekdayShort } from "@/lib/dates";
 import { memberProjects, myOpenClock, suggestProject } from "@/lib/services/clock";
@@ -117,7 +116,7 @@ export default async function MyWorkPage({
           <a className="btn btn-quiet" href="/">Clear</a>
         </form>
       </details>
-      <Group testId="section-overdue" title="Overdue" tone="over" tasks={work.overdue} empty={<FlowerEmpty title="Nothing overdue, nice" body="Overdue work will show here." />} />
+      <Group testId="section-overdue" title="Overdue" tone="over" tasks={work.overdue} empty={<Empty title="Nothing overdue, nice" body="Overdue work will show here." />} />
       <Group
         testId="section-today"
         title="Today"
@@ -127,18 +126,6 @@ export default async function MyWorkPage({
       />
       <Group testId="section-upcoming" title="Upcoming" tone="up" tasks={work.upcoming} empty={null} />
       <Group testId="section-done" title="Done" tone="done" tasks={work.done.slice(0, 6)} empty={null} />
-    </div>
-  );
-}
-
-function FlowerEmpty({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="empty flower-empty">
-      <div className="fl"><Flower /></div>
-      <div>
-        <h3>{title}</h3>
-        <p>{body}</p>
-      </div>
     </div>
   );
 }
@@ -170,6 +157,7 @@ function Group({
                 <p className="proj">
                   <span className="pchip" style={{ background: colourHex(task.project.colour) }}>{projectInitials(task.project.name)}</span>
                   {task.project.name}
+                  {task.project.code ? <span className="code-mark">{task.project.code}</span> : null}
                 </p>
                 <div className="meta">
                   <Due due={task.dueDate} status={task.status} />

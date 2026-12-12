@@ -41,6 +41,8 @@ model User {
   leavesCreated      Leave[]          @relation("LeaveCreator")
   clockEntries       ClockEntry[]
   clockEdits         ClockCorrection[] @relation("ClockEditor")
+  claims             Claim[]
+  claimEvents        ClaimEvent[]
 }
 
 model Invite {
@@ -71,6 +73,8 @@ model Project {
   id                   String   @id @default(cuid())
   name                 String
   code                 String?  @unique
+  codeActive           Boolean  @default(true)
+  demo                 Boolean  @default(false)
   clientName           String?
   siteAddress          String?
   type                 String
@@ -93,6 +97,7 @@ model Project {
   documents    Document[]
   activities   Activity[]
   clockEntries ClockEntry[]
+  claims       Claim[]
 
   @@index([state])
   @@index([projectManagerId])
@@ -329,6 +334,44 @@ model ClockCorrection {
   createdAt DateTime   @default(now())
 
   @@index([entryId, createdAt])
+}
+
+model Claim {
+  id           String   @id @default(cuid())
+  projectId    String
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  spentOn      String
+  category     String
+  amountCents  Int
+  description  String?
+  receiptKey   String?
+  receiptName  String?
+  receiptMime  String?
+  status       String   @default("SUBMITTED")
+  rejectReason String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  events ClaimEvent[]
+
+  @@index([userId, status])
+  @@index([projectId, status])
+  @@index([spentOn])
+}
+
+model ClaimEvent {
+  id        String   @id @default(cuid())
+  claimId   String
+  claim     Claim    @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  actorId   String
+  actor     User     @relation(fields: [actorId], references: [id])
+  action    String
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([claimId, createdAt])
 }
 
 model Activity {

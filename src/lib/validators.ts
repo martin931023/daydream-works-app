@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { inclusiveDays, isValidDateOnly } from "./dates";
 import { PROJECT_COLOURS } from "./colour";
-import { FILE_CATEGORIES, LEAVE_TYPES, PRIORITIES, PROJECT_STATES, PROJECT_TYPES, ROLES, TASK_STATUSES } from "./labels";
+import { CLAIM_CATEGORIES, CLAIM_STATUSES, FILE_CATEGORIES, LEAVE_TYPES, PRIORITIES, PROJECT_CODE_PATTERN, PROJECT_STATES, PROJECT_TYPES, ROLES, TASK_STATUSES, normaliseProjectCode } from "./labels";
 
 const dateOnly = z
   .string()
@@ -305,6 +305,37 @@ export const hoursQuerySchema = z.object({
   anchor: z.preprocess(emptyToUndefined, z.string().optional()),
   personId: z.preprocess(emptyToUndefined, z.string().optional()),
   projectId: z.preprocess(emptyToUndefined, z.string().optional()),
+});
+
+export const projectCodeBody = z.object({
+  code: z.string().trim().min(1, "Enter a project code.").transform(normaliseProjectCode).refine((value) => PROJECT_CODE_PATTERN.test(value), "Use a code like 26-CC-001."),
+  name: z.string().trim().min(1, "Enter a project name.").max(140),
+});
+
+export const projectCodeUpdate = z.object({
+  code: z.string().trim().min(1).transform(normaliseProjectCode).optional(),
+  name: z.string().trim().min(1).max(140).optional(),
+  active: z.boolean().optional(),
+});
+
+export const claimFieldsSchema = z.object({
+  projectId: z.string().min(1, "Choose a project code."),
+  spentOn: dateOnly,
+  category: z.enum(CLAIM_CATEGORIES, { message: "Choose a category." }),
+  amount: z.string().trim().min(1, "Enter an amount."),
+  description: optionalText(2000),
+});
+
+export const claimQuerySchema = z.object({
+  projectId: z.preprocess(emptyToUndefined, z.string().optional()),
+  status: z.preprocess(emptyToUndefined, z.enum(CLAIM_STATUSES).optional()),
+  personId: z.preprocess(emptyToUndefined, z.string().optional()),
+  month: z.preprocess(emptyToUndefined, z.string().regex(/^\d{4}-\d{2}$/).optional()),
+});
+
+export const claimDecisionSchema = z.object({
+  decision: z.enum(["approve", "reject"]),
+  reason: z.string().trim().max(500).optional(),
 });
 
 export function blankToNull(value: string | null | undefined): string | null {

@@ -118,7 +118,7 @@ function taskWhere(user: SessionUser, query: TaskQuery, today: string): Prisma.T
 }
 
 const listInclude = {
-  project: { select: { id: true, name: true, colour: true } },
+  project: { select: { id: true, name: true, colour: true, code: true } },
   owner: personSelect,
   events: {
     orderBy: { createdAt: "desc" as const },
@@ -136,7 +136,7 @@ function mapListTask(
     blocked: boolean;
     priority: string;
     reviewRequired: boolean;
-    project: { id: string; name: string; colour: string };
+    project: { id: string; name: string; colour: string; code: string | null };
     owner: { id: string; name: string };
     events: { note: string | null; createdAt: Date; actor: { name: string } }[];
   },

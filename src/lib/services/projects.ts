@@ -83,6 +83,7 @@ export async function createProject(
         brief: input.brief ?? null,
         targetCompletionDate: input.targetCompletionDate ?? null,
         colour: input.colour && isProjectColour(input.colour) ? input.colour : nextProjectColour(existing),
+        demo: input.name.startsWith("[Demo]") || (input.code ?? "").startsWith("DEMO-"),
         siteLatitude: input.siteLatitude ?? null,
         siteLongitude: input.siteLongitude ?? null,
         siteRadiusM: input.siteRadiusM ?? 300,
@@ -231,7 +232,7 @@ export async function getProject(user: SessionUser, projectId: string) {
     overdueCount: project.tasks.filter((task) => task.status !== "DONE" && task.dueDate < today).length,
     nextMilestone: project.milestones.find((milestone) => milestone.date >= today) ?? null,
     canManage: canManageProject(user, project) && project.state !== "ARCHIVED",
-    demo: project.code?.startsWith("DEMO-") || project.name.startsWith("[Demo]"),
+    demo: project.demo || project.code?.startsWith("DEMO-") || project.name.startsWith("[Demo]"),
   };
 }
 

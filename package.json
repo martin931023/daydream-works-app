@@ -16,6 +16,7 @@
     "db:push": "node scripts/prisma.mjs push",
     "db:seed": "SEED_DEMO=1 tsx prisma/seed-demo.ts",
     "seed:clock-demo": "tsx prisma/seed-clock-demo.ts",
+    "seed:claims": "tsx prisma/seed-claims.ts",
     "test": "playwright test",
     "postinstall": "node scripts/prisma.mjs generate"
   },

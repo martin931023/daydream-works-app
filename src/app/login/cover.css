@@ -1,0 +1,101 @@
+html:has(.login-cover),
+html:has(.login-cover) body {
+  background: #fc5810;
+}
+
+.login-cover {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #fc5810;
+  color: #ffffff;
+}
+
+.login-cover-inner {
+  width: min(440px, 100%);
+}
+
+.login-mark {
+  margin: 0 0 20px;
+  font-family: var(--hfont);
+  font-weight: 500;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+.login-mark span {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--bfont);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #ffffff;
+}
+
+.login-cover h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 32px;
+}
+
+.login-cover .lede,
+.login-cover .login-company {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.login-cover .field span {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.login-cover .field input {
+  background: #ffffff;
+  color: #1f2933;
+  border: 1px solid rgba(31, 41, 51, 0.2);
+}
+
+.login-cover .field input::placeholder {
+  color: #5b6773;
+  opacity: 1;
+}
+
+.login-cover .banner.error {
+  background: #ffffff;
+  color: #1f2933;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.login-cover .btn.btn-primary {
+  width: 100%;
+  background: #1f2933;
+  color: #fc5810;
+  border: 0;
+}
+
+.login-cover .btn.btn-primary:hover,
+.login-cover .btn.btn-primary:active {
+  background: #1f2933;
+  color: #fc5810;
+}
+
+.login-cover .field input:focus-visible {
+  outline: 2px solid #1f2933;
+  outline-offset: 2px;
+}
+
+.login-cover .btn.btn-primary:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}

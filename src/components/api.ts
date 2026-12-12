@@ -13,8 +13,13 @@ export async function send(url: string, options: { method?: string; body?: unkno
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) {
-    window.location.href = "/login";
-    throw new ApiError("Please sign in.");
+    // A failed sign-in is a 401 with a message for this form. Redirecting here
+    // reloads /login and wipes that message before it can render.
+    if (!url.includes("/api/auth/login")) {
+      window.location.href = "/login";
+      throw new ApiError("Please sign in.");
+    }
+    throw new ApiError(typeof data.error === "string" ? data.error : "Email or password is incorrect.");
   }
   if (!res.ok) {
     throw new ApiError(typeof data.error === "string" ? data.error : "Something went wrong.");

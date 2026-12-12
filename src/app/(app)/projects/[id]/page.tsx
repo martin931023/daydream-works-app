@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { Due, Empty, StatusPill, When, firstParam, labelCategory, labelRevision, labelState, labelType } from "@/components/display";
+import { Due, Empty, NameCode, StatusPill, When, firstParam, labelCategory, labelRevision, labelState, labelType } from "@/components/display";
 import { formatDisplayDate } from "@/lib/dates";
 import { orNotFound } from "@/lib/page";
 import { listDirectory } from "@/lib/services/accounts";
@@ -50,7 +50,7 @@ export default async function ProjectPage({
       {project.demo ? <p className="demo-flag">Fictional sample project</p> : null}
       <div className="page-head">
         <div>
-          <h1>{project.name}{project.code ? <span className="code-mark">{project.code}</span> : null}</h1>
+          <h1><NameCode name={project.name} code={project.code} /></h1>
           <p className="lede">
             {labelType(project.type)} · {labelState(project.state)} · Project manager: {project.projectManager.name}
           </p>

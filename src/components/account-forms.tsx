@@ -50,13 +50,13 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
       {error ? <p className="banner error" role="alert">{error}</p> : null}
       <label className="field">
         <span>Email</span>
-        <input name="email" type="email" autoComplete="username" required />
+        <input name="email" type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required suppressHydrationWarning />
       </label>
       <label className="field">
         <span>Password</span>
-        <input name="password" type="password" autoComplete="current-password" required />
+        <input name="password" type="password" autoComplete="current-password" required suppressHydrationWarning />
       </label>
-      <button className="btn btn-primary" type="submit" disabled={!ready || pending}>
+      <button className="btn btn-primary" type="submit" disabled={!ready || pending} suppressHydrationWarning>
         {pending ? "Signing in…" : "Sign in"}
       </button>
     </form>

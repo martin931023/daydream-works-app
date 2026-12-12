@@ -102,11 +102,11 @@ function AddLeaveForm({
         </label>
       ) : null}
       <label className="field">
-        <span>Start date</span>
+        <span>Start date (DD/MM/YYYY)</span>
         <input name="startDate" type="date" required />
       </label>
       <label className="field">
-        <span>End date</span>
+        <span>End date (DD/MM/YYYY)</span>
         <input name="endDate" type="date" required />
       </label>
       <label className="field">
@@ -198,11 +198,11 @@ function LeaveRow({ leave }: { leave: EditableLeave }) {
           }}
         >
           <label className="field">
-            <span>Start date</span>
+            <span>Start date (DD/MM/YYYY)</span>
             <input name="startDate" type="date" required defaultValue={leave.startDate} />
           </label>
           <label className="field">
-            <span>End date</span>
+            <span>End date (DD/MM/YYYY)</span>
             <input name="endDate" type="date" required defaultValue={leave.endDate} />
           </label>
           <label className="field">

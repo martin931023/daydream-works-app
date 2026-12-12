@@ -74,3 +74,27 @@ export function Empty({
 export function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
+
+/** Keep hyphenated names on one line. The character looks the same as a hyphen. */
+export function NameCode({ name, code }: { name: string; code?: string | null }) {
+  const safe = name.replaceAll("-", "\u2011");
+  return (
+    <span className="name-code">
+      <span className="name-text">{safe}</span>
+      {code ? <span className="code-mark">{code}</span> : null}
+    </span>
+  );
+}
+
+const CLAIM_ACTION_LABEL: Record<string, string> = {
+  SUBMITTED: "Submitted",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+  PAID: "Paid",
+  WITHDRAWN: "Withdrawn",
+  EDITED: "Edited",
+};
+
+export function claimActionLabel(action: string) {
+  return CLAIM_ACTION_LABEL[action] ?? action.charAt(0) + action.slice(1).toLowerCase();
+}

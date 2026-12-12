@@ -441,7 +441,7 @@ export function TaskEditor({
           </select>
         </label>
         <label className="field">
-          <span>Due date</span>
+          <span>Due date (DD/MM/YYYY)</span>
           <input name="dueDate" type="date" defaultValue={dueDate} required />
         </label>
         <label className="field">

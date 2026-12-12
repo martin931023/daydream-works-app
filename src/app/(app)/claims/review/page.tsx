@@ -1,11 +1,30 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { ReviewButtons } from "@/components/claim-form";
-import { firstParam } from "@/components/display";
+import { NameCode, claimActionLabel, firstParam } from "@/components/display";
+import { addMonths, formatDisplayDate, klToday } from "@/lib/dates";
 import { CLAIM_STATUSES, CLAIM_STATUS_LABEL } from "@/lib/labels";
 import { reviewClaims } from "@/lib/services/claims";
 import { listProjectCodes } from "@/lib/services/codes";
 import { hourFilterPeople } from "@/lib/services/clock";
+
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function monthOptions(selected?: string) {
+  const options: string[] = [];
+  let cursor = `${klToday().slice(0, 7)}-01`;
+  for (let index = 0; index < 18; index += 1) {
+    options.push(cursor.slice(0, 7));
+    cursor = addMonths(cursor, -1);
+  }
+  if (selected && /^\d{4}-\d{2}$/.test(selected) && !options.includes(selected)) options.push(selected);
+  return options;
+}
+
+function monthLabel(value: string) {
+  const month = Number(value.slice(5, 7));
+  return `${MONTH_NAMES[month - 1] ?? value} ${value.slice(0, 4)}`;
+}
 
 export const metadata = { title: "Claims review" };
 
@@ -68,7 +87,12 @@ export default async function ClaimsReviewPage({
         </label>
         <label className="field">
           <span>Month</span>
-          <input name="month" type="month" defaultValue={month ?? ""} />
+          <select name="month" defaultValue={month ?? ""}>
+            <option value="">All months</option>
+            {monthOptions(month).map((value) => (
+              <option key={value} value={value}>{monthLabel(value)}</option>
+            ))}
+          </select>
         </label>
         <button className="btn btn-secondary" type="submit">Apply</button>
       </form>
@@ -89,16 +113,16 @@ export default async function ClaimsReviewPage({
         {review.claims.length === 0 ? <div className="empty"><h2>No claims match</h2><p className="lede">Try another code, person, or month.</p></div> : review.claims.map((claim) => (
           <article key={claim.id} className="card">
             <div className="card-top">
-              <h3>{claim.amountLabel}</h3>
+              <h3 className="rm">{claim.amountLabel}</h3>
               <span className={`pill pill-${claim.status.toLowerCase()}`}>{claim.statusLabel}</span>
             </div>
-            <p><span className="code-mark">{claim.projectCode}</span> {claim.projectName}</p>
-            <p className="meta">{claim.personName} · {claim.spentOn} · {claim.categoryLabel}</p>
+            <p><NameCode name={claim.projectName} code={claim.projectCode} /></p>
+            <p className="meta">{claim.personName} · {formatDisplayDate(claim.spentOn)} · {claim.categoryLabel}</p>
             {claim.description ? <p>{claim.description}</p> : null}
             {claim.hasReceipt ? <p><a href={`/api/claims/${claim.id}/receipt`}>Receipt</a></p> : null}
             <ul className="audit">
               {claim.events.map((event) => (
-                <li key={event.id}>{event.at} · {event.actorName} · {event.action}{event.note ? ` · ${event.note}` : ""}</li>
+                <li key={event.id}>{event.at} · {event.actorName} · {claimActionLabel(event.action)}{event.note ? ` · ${event.note}` : ""}</li>
               ))}
             </ul>
             <ReviewButtons id={claim.id} status={claim.status} director={user.role === "ADMIN"} />

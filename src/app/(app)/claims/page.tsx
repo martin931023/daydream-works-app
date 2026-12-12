@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { ClaimForm, WithdrawButton } from "@/components/claim-form";
+import { NameCode, claimActionLabel } from "@/components/display";
+import { formatDisplayDate } from "@/lib/dates";
 import { activeCodesForClaims } from "@/lib/services/codes";
 import { myClaims } from "@/lib/services/claims";
 
@@ -34,14 +36,14 @@ export default async function ClaimsPage() {
                   <h3>{claim.amountLabel}</h3>
                   <span className={`pill pill-claim pill-${claim.status.toLowerCase()}`}>{claim.statusLabel}</span>
                 </div>
-                <p><span className="code-mark">{claim.projectCode}</span> {claim.projectName}</p>
-                <p className="meta">{claim.spentOn} · {claim.categoryLabel}</p>
+                <p><NameCode name={claim.projectName} code={claim.projectCode} /></p>
+                <p className="meta">{formatDisplayDate(claim.spentOn)} · {claim.categoryLabel}</p>
                 {claim.description ? <p>{claim.description}</p> : null}
                 {claim.rejectReason ? <p>Reason: {claim.rejectReason}</p> : null}
                 {claim.hasReceipt ? <p><a href={`/api/claims/${claim.id}/receipt`}>Receipt</a></p> : null}
                 <ul className="audit">
                   {claim.events.map((event) => (
-                    <li key={event.id}>{event.at} · {event.actorName} · {event.action}{event.note ? ` · ${event.note}` : ""}</li>
+                    <li key={event.id}>{event.at} · {event.actorName} · {claimActionLabel(event.action)}{event.note ? ` · ${event.note}` : ""}</li>
                   ))}
                 </ul>
                 {claim.status === "SUBMITTED" ? <WithdrawButton id={claim.id} /> : null}

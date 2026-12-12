@@ -2,7 +2,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { ClockCard } from "@/components/clock-card";
 import { KlHero } from "@/components/kl-hero";
-import { Due, Empty, StatusPill, firstParam, labelStatus } from "@/components/display";
+import { Due, Empty, NameCode, StatusPill, firstParam, labelStatus } from "@/components/display";
 import { colourHex, projectInitials } from "@/lib/colour";
 import { addDays, formatDisplayDate, formatLongDate, greetingFor, klToday, startOfWeekMonday, weekdayShort } from "@/lib/dates";
 import { memberProjects, myOpenClock, suggestProject } from "@/lib/services/clock";
@@ -56,7 +56,7 @@ export default async function MyWorkPage({
                 : "You’re clear for now."}
           </p>
         </div>
-        <div className="tiles">
+        <div className="tiles count-tiles">
           <div className="tile t-over"><div className="l">Overdue</div><div className="n">{work.overdue.length}</div><div className="s">{work.overdue.length ? "Needs you first" : "All clear"}</div></div>
           <div className="tile t-today"><div className="l">Today</div><div className="n">{work.dueToday.length}</div><div className="s">{work.dueToday.length ? "Due by tonight" : "Nothing due"}</div></div>
           <div className="tile t-week"><div className="l">This week</div><div className="n">{thisWeek.length}</div><div className="s">{weekdayShort(weekStart)} {weekStart.slice(8)} – {weekdayShort(addDays(weekStart, 6))} {addDays(weekStart, 6).slice(8)}</div></div>
@@ -156,8 +156,7 @@ function Group({
                 <h3 className="title">{task.title}</h3>
                 <p className="proj">
                   <span className="pchip" style={{ background: colourHex(task.project.colour) }}>{projectInitials(task.project.name)}</span>
-                  {task.project.name}
-                  {task.project.code ? <span className="code-mark">{task.project.code}</span> : null}
+                  <NameCode name={task.project.name} code={task.project.code} />
                 </p>
                 <div className="meta">
                   <Due due={task.dueDate} status={task.status} />

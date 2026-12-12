@@ -28,7 +28,7 @@ export function MainNav({
 }) {
   const path = usePathname();
   const items = [
-    { href: "/", label: "My Work", icon: ICONS.work, test: "nav-my-work", current: path === "/" },
+    { href: "/", label: variant === "bottom" ? "Work" : "My Work", icon: ICONS.work, test: "nav-my-work", current: path === "/" },
     {
       href: "/projects",
       label: "Projects",

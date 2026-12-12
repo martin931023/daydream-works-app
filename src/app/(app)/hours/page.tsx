@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { formatDisplayDate, klToday, weekdayShort } from "@/lib/dates";
 import { hourFilterPeople, hoursSheet, whosOnSite } from "@/lib/services/clock";
 import { listProjects } from "@/lib/services/projects";
-import { firstParam } from "@/components/display";
+import { NameCode, firstParam } from "@/components/display";
 
 export const metadata = { title: "Site & hours" };
 
@@ -27,7 +27,7 @@ export default async function HoursPage({
   return (
     <div className="wide">
       <p className="eyebrow">Site & hours</p>
-      <div className="head-row">
+      <div className="head-row sheet-head">
         <div>
           <h1>{view === "onsite" ? "Who’s on site" : user.role === "TEAM_MEMBER" ? "My hours" : "Hours sheet"}</h1>
           <p className="lede">
@@ -53,20 +53,25 @@ async function OnSite() {
   const user = await getCurrentUser();
   if (!user) return null;
   const data = await whosOnSite(user);
+  const shown = [
+    ...data.projects.filter((project) => project.onSite.length > 0),
+    ...data.projects.filter((project) => project.onSite.length === 0 && project.expected.length > 0),
+  ];
+  const quiet = data.projects.length - shown.length;
   return (
     <div data-testid="whos-on-site">
       <div className="sum">
-        <div className="stile t-over"><div className="l">On site now</div><div className="n">{data.onSite}</div><div className="s">Across {data.projects.length} projects</div></div>
+        <div className="stile t-over"><div className="l">On site now</div><div className="n">{data.onSite}</div><div className="s">Across {shown.length} project{shown.length === 1 ? "" : "s"}</div></div>
         <div className="stile t-week"><div className="l">Expected, not clocked in</div><div className="n">{data.expected}</div><div className="s">A task is due today</div></div>
         <div className="stile" style={{ background: "#FFD6C2" }}><div className="l">Flags</div><div className="n">{data.flags}</div><div className="s">Far, no location, or still open</div></div>
       </div>
       <div className="wgrid">
-        {data.projects.map((project) => (
+        {shown.map((project) => (
           <article key={project.id} className="wcard" data-testid="site-card">
             <div className="wtop" style={{ background: project.colour }}>
               <span className="pchip" style={{ background: "#FFF6EB" }}>{project.initials}</span>
               <div>
-                <h3>{project.name}{project.code ? <span className="code-mark">{project.code}</span> : null}</h3>
+                <h3><NameCode name={project.name} code={project.code} /></h3>
                 <div className="sub">{project.siteAddress ?? "No site address"} · PM {project.managerName}</div>
               </div>
             </div>
@@ -94,6 +99,9 @@ async function OnSite() {
           </article>
         ))}
       </div>
+      {quiet > 0 ? (
+        <p className="quiet-sites">No one on site at {quiet} {shown.length ? "other " : ""}project{quiet === 1 ? "" : "s"}.</p>
+      ) : null}
     </div>
   );
 }
@@ -127,6 +135,8 @@ async function Sheet({
         <a className="tab" href={`/hours?${new URLSearchParams({ ...Object.fromEntries(params), span: "week" })}`} aria-current={span === "week" ? "page" : undefined}>Week</a>
         <a className="tab" href={`/hours?${new URLSearchParams({ ...Object.fromEntries(params), span: "month" })}`} aria-current={span === "month" ? "page" : undefined}>Month</a>
       </div>
+      <details className="filters">
+        <summary>Filters</summary>
       <form className="filter-body" action="/hours" method="get">
         <input type="hidden" name="view" value="sheet" />
         <input type="hidden" name="span" value={span} />
@@ -149,10 +159,12 @@ async function Sheet({
         </label>
         <button className="btn btn-secondary" type="submit">Apply</button>
       </form>
+      </details>
       <p className="muted">{formatDisplayDate(data.from)} – {formatDisplayDate(data.to)}</p>
-      {span === "month" ? <p className="scroll-cue">Scroll sideways to see every day.</p> : null}
+      <div className={`hours-frame ${span}`}>
+      <p className="scroll-cue">Scroll sideways to see every day.</p>
       <div className="hours-scroll" data-testid="hours-scroll" tabIndex={0} aria-label="Hours by day. Scroll sideways for more days.">
-        <div className="hours-grid" style={{ gridTemplateColumns: `180px repeat(${data.dates.length}, minmax(72px, 1fr)) 96px` }}>
+        <div className={`hours-grid${span === "week" ? " is-week" : ""}`} style={span === "week" ? undefined : { gridTemplateColumns: `140px repeat(${data.dates.length}, minmax(64px, 1fr)) 72px` }}>
           <div className="hh l">Person</div>
           {data.dates.map((date) => (
             <div key={date} className={`hh${date === data.today ? " now" : ""}`}>
@@ -180,11 +192,15 @@ async function Sheet({
           ))}
         </div>
       </div>
+      </div>
       <div className="hours-cards" data-testid="hours-cards">
-        {data.people.map((person) => (
+        {data.people.map((person) => {
+          const days = span === "month" ? person.days.filter((day) => day.entries.length > 0) : person.days;
+          return (
           <article key={person.id} className="hcard">
             <h3>{person.name}</h3>
-            {person.days.map((day) => (
+            {days.length === 0 ? <p>No hours in this month.</p> : null}
+            {days.map((day) => (
               <p key={day.date}>
                 {weekdayShort(day.date)} {Number(day.date.slice(8))} · {day.paidLabel}
                 {day.entries.map((entry) => (
@@ -194,7 +210,8 @@ async function Sheet({
             ))}
             <p className="htot">Total · {person.totalLabel}</p>
           </article>
-        ))}
+          );
+        })}
       </div>
       {data.corrections.length ? (
         <div className="corr" data-testid="correction-note">
@@ -209,7 +226,7 @@ async function Sheet({
       <div className="ptot">
         {data.projects.map((project) => (
           <div key={project.id} className="pt" style={{ background: project.colour }}>
-            <div className="nm"><span className="pchip" style={{ background: "#FFF6EB" }}>{project.initials}</span>{project.name}{project.code ? <span className="code-mark">{project.code}</span> : null}</div>
+            <div className="nm"><span className="pchip" style={{ background: "#FFF6EB" }}>{project.initials}</span><NameCode name={project.name} code={project.code} /></div>
             <div className="n">{project.paidLabel}</div>
             <div>{project.people.join(", ")}</div>
           </div>

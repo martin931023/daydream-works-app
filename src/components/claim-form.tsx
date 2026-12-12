@@ -39,18 +39,25 @@ export function ReviewButtons({ id, status, director }: { id: string; status: st
       setError(err instanceof ApiError ? err.message : "Something went wrong.");
     }
   }
+  const submitted = status === "SUBMITTED";
+  const canPay = director && status === "APPROVED";
   return (
-    <div className="actions">
+    <div className="decide">
       {error ? <p className="banner error">{error}</p> : null}
-      {status === "SUBMITTED" ? (
-        <>
-          <button type="button" className="btn btn-primary" onClick={() => run(`/api/claims/${id}/decide`, { decision: "approve" })}>Approve</button>
-          <label className="field"><span>Reject reason</span><input value={reason} onChange={(event) => setReason(event.target.value)} /></label>
-          <button type="button" className="btn btn-secondary" onClick={() => run(`/api/claims/${id}/decide`, { decision: "reject", reason })}>Reject</button>
-        </>
+      {submitted || canPay ? (
+        <div className="decide-primary">
+          {submitted ? <button type="button" className="btn btn-primary" onClick={() => run(`/api/claims/${id}/decide`, { decision: "approve" })}>Approve</button> : null}
+          {canPay ? <button type="button" className="btn btn-primary" onClick={() => run(`/api/claims/${id}/pay`, {})}>Mark paid</button> : null}
+        </div>
       ) : null}
-      {director && status === "APPROVED" ? (
-        <button type="button" className="btn btn-primary" onClick={() => run(`/api/claims/${id}/pay`, {})}>Mark paid</button>
+      {submitted ? (
+        <div className="decide-reject">
+          <label className="field">
+            <span>Reason</span>
+            <input value={reason} onChange={(event) => setReason(event.target.value)} aria-label="Reason" />
+          </label>
+          <button type="button" className="btn btn-secondary" onClick={() => run(`/api/claims/${id}/decide`, { decision: "reject", reason })}>Reject</button>
+        </div>
       ) : null}
     </div>
   );
@@ -63,6 +70,7 @@ export function ClaimForm({ codes }: { codes: Code[] }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [receiptName, setReceiptName] = useState("");
   const chosen = codes.find((item) => item.id === projectId);
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -135,7 +143,7 @@ export function ClaimForm({ codes }: { codes: Code[] }) {
         </div>
       ) : null}
       <label className="field">
-        <span>Date</span>
+        <span>Date (DD/MM/YYYY)</span>
         <input name="spentOn" type="date" required />
       </label>
       <label className="field">
@@ -154,10 +162,22 @@ export function ClaimForm({ codes }: { codes: Code[] }) {
         <span>Description</span>
         <textarea name="description" />
       </label>
-      <label className="field">
-        <span>Receipt</span>
-        <input name="receipt" type="file" accept="image/*,application/pdf" />
-      </label>
+      <div className="field">
+        <span id="receipt-label">Receipt</span>
+        <div className="file-row">
+          <label className="btn btn-secondary file-pick">
+            Upload receipt
+            <input
+              name="receipt"
+              type="file"
+              accept="image/*,application/pdf"
+              aria-labelledby="receipt-label"
+              onChange={(event) => setReceiptName(event.target.files?.[0]?.name ?? "")}
+            />
+          </label>
+          <span className="file-name">{receiptName || "No file chosen"}</span>
+        </div>
+      </div>
       <p className="muted">A receipt is required except for parking and toll.</p>
       <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Sending…" : "Submit claim"}</button>
     </form>

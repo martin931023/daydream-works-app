@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { Empty, firstParam, labelState, labelType } from "@/components/display";
+import { Empty, NameCode, firstParam, labelState, labelType } from "@/components/display";
 import { colourHex, projectInitials } from "@/lib/colour";
 import { formatDisplayDate } from "@/lib/dates";
 import { listProjects } from "@/lib/services/projects";
@@ -50,12 +50,12 @@ export default async function ProjectsPage({
             const pct = total ? Math.round((done / total) * 100) : 0;
             return (
               <a key={project.id} className="pcard" href={`/projects/${project.id}`}>
-                <div className="cover" style={{ background: colourHex(project.colour) }}>
+                <div className={project.coverKey ? "cover" : "cover cover-empty"} style={{ background: colourHex(project.colour) }}>
                   {project.coverKey ? <img src={`/api/projects/${project.id}/cover`} alt="" /> : null}
                 </div>
                 <div className="pbody">
                   <div className="ptop">
-                    <h2>{project.name}{project.code ? <span className="code-mark">{project.code}</span> : null}</h2>
+                    <h2><NameCode name={project.name} code={project.code} /></h2>
                     <span className="pill">{labelState(project.state)}</span>
                   </div>
                   <p className="ptype">

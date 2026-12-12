@@ -144,7 +144,7 @@ export function ClaimForm({ codes }: { codes: Code[] }) {
       ) : null}
       <label className="field">
         <span>Date (DD/MM/YYYY)</span>
-        <input name="spentOn" type="date" required />
+        <input name="spentOn" type="date" required suppressHydrationWarning />
       </label>
       <label className="field">
         <span>Category</span>

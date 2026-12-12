@@ -442,7 +442,7 @@ export function TaskEditor({
         </label>
         <label className="field">
           <span>Due date (DD/MM/YYYY)</span>
-          <input name="dueDate" type="date" defaultValue={dueDate} required />
+          <input name="dueDate" type="date" suppressHydrationWarning defaultValue={dueDate} required />
         </label>
         <label className="field">
           <span>Priority</span>

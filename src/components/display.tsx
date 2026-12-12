@@ -40,13 +40,18 @@ export function StatusPill({ status }: { status: string }) {
   return <span className={`pill pill-${status.toLowerCase()}`}>{labelStatus(status)}</span>;
 }
 
+function dueLabel(due: string, today: string) {
+  const shown = formatDisplayDate(due);
+  return due.slice(0, 4) === today.slice(0, 4) ? shown.replace(/ \d{4}$/, "") : shown;
+}
+
 export function Due({ due, status }: { due: string; status: string }) {
   const today = klToday();
   if (isOverdue(due, status, today)) {
-    return <span className="due overdue">Overdue · {formatDisplayDate(due)}</span>;
+    return <span className="due overdue">Overdue · {dueLabel(due, today)}</span>;
   }
   if (status !== "DONE" && due === today) return <span className="due">Due today</span>;
-  return <span className="due">Due {formatDisplayDate(due)}</span>;
+  return <span className="due">Due {dueLabel(due, today)}</span>;
 }
 
 export function When({ iso }: { iso: string }) {

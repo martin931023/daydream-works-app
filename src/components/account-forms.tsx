@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, send } from "./api";
-import { formatDateTimeKL } from "@/lib/dates";
 import { labelRole } from "./display";
 
 export function LogoutButton({ className = "btn-quiet" }: { className?: string }) {
@@ -231,7 +230,7 @@ export function ProfileForm({ name }: { name: string }) {
 export function NotificationList({
   items,
 }: {
-  items: { id: string; title: string; body: string; read: boolean; taskId: string | null; projectId: string | null; createdAt: string }[];
+  items: { id: string; title: string; body: string; read: boolean; taskId: string | null; projectId: string | null; createdLabel: string }[];
 }) {
   const [pending, setPending] = useState<string | null>(null);
   if (items.length === 0) return <div className="empty"><h2>No notifications</h2><p className="lede">Assignments, reviews, and blockers show up here.</p></div>;
@@ -261,7 +260,7 @@ export function NotificationList({
         >
           <strong className="title">{item.title}</strong>
           <div>{item.body}</div>
-          <div className="meta">{formatDateTimeKL(new Date(item.createdAt))}</div>
+          <div className="meta">{item.createdLabel}</div>
         </button>
       ))}
     </div>

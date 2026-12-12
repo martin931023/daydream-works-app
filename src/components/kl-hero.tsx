@@ -1,6 +1,4 @@
-"use client";
-
-/** Date and greeting are computed on the server in Asia/Kuala_Lumpur and only displayed here. */
+/** Date and greeting are computed by the server page and only printed here. */
 export function KlHero({ date, greeting }: { date: string; greeting: string }) {
   return (
     <>

@@ -103,11 +103,11 @@ function AddLeaveForm({
       ) : null}
       <label className="field">
         <span>Start date (DD/MM/YYYY)</span>
-        <input name="startDate" type="date" required />
+        <input name="startDate" type="date" suppressHydrationWarning required />
       </label>
       <label className="field">
         <span>End date (DD/MM/YYYY)</span>
-        <input name="endDate" type="date" required />
+        <input name="endDate" type="date" suppressHydrationWarning required />
       </label>
       <label className="field">
         <span>Type</span>
@@ -199,11 +199,11 @@ function LeaveRow({ leave }: { leave: EditableLeave }) {
         >
           <label className="field">
             <span>Start date (DD/MM/YYYY)</span>
-            <input name="startDate" type="date" required defaultValue={leave.startDate} />
+            <input name="startDate" type="date" suppressHydrationWarning required defaultValue={leave.startDate} />
           </label>
           <label className="field">
             <span>End date (DD/MM/YYYY)</span>
-            <input name="endDate" type="date" required defaultValue={leave.endDate} />
+            <input name="endDate" type="date" suppressHydrationWarning required defaultValue={leave.endDate} />
           </label>
           <label className="field">
             <span>Type</span>

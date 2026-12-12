@@ -87,7 +87,7 @@ export function NewProjectForm({
         <label className="field"><span>Client name</span><input name="clientName" /></label>
         <label className="field"><span>Site address</span><input name="siteAddress" /></label>
         <label className="field"><span>Brief</span><textarea name="brief" /></label>
-        <label className="field"><span>Target completion (DD/MM/YYYY)</span><input name="targetCompletionDate" type="date" /></label>
+        <label className="field"><span>Target completion (DD/MM/YYYY)</span><input name="targetCompletionDate" type="date" suppressHydrationWarning /></label>
         <fieldset className="field">
           <legend>Team</legend>
           {staff.map((person) => (
@@ -164,7 +164,7 @@ export function NewTaskForm({ projectId, people, defaultReviewerId }: { projectI
       </label>
       <label className="field">
         <span>Due date (DD/MM/YYYY)</span>
-        <input name="dueDate" type="date" required />
+        <input name="dueDate" type="date" suppressHydrationWarning required />
       </label>
       <details>
         <summary>More details</summary>
@@ -332,7 +332,7 @@ export function ProjectInfoForm({
         });
       }}>Use my current location</button>
       <label className="field"><span>Brief</span><textarea name="brief" defaultValue={project.brief ?? ""} /></label>
-      <label className="field"><span>Target completion (DD/MM/YYYY)</span><input name="targetCompletionDate" type="date" defaultValue={project.targetCompletionDate ?? ""} /></label>
+      <label className="field"><span>Target completion (DD/MM/YYYY)</span><input name="targetCompletionDate" type="date" suppressHydrationWarning defaultValue={project.targetCompletionDate ?? ""} /></label>
       <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Saving…" : "Save project"}</button>
     </form>
   );
@@ -453,7 +453,7 @@ export function MilestoneForm({ projectId }: { projectId: string }) {
     >
       {error ? <p className="banner error" role="alert">{error}</p> : null}
       <label className="field"><span>Milestone</span><input name="title" required placeholder="Design submission" /></label>
-      <label className="field"><span>Date (DD/MM/YYYY)</span><input name="date" type="date" required /></label>
+      <label className="field"><span>Date (DD/MM/YYYY)</span><input name="date" type="date" suppressHydrationWarning required /></label>
       <button className="btn btn-secondary" type="submit">Add milestone</button>
     </form>
   );

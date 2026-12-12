@@ -180,8 +180,8 @@ async function Sheet({
                 <div key={day.date} className={`hc${day.entries.some((entry) => entry.flags.length) ? " flag" : ""}${day.date === data.today ? " now" : ""}`}>
                   <div className="h">{day.paidLabel}</div>
                   <div className="chips">
-                    {day.entries.map((entry) => (
-                      <span key={entry.id} className="pchip" style={{ background: entry.projectColour }}>{entry.projectInitials}</span>
+                    {projectChips(day.entries).map((chip) => (
+                      <span key={chip.id} className="pchip" style={{ background: chip.colour }}>{chip.initials}{chip.count > 1 ? ` ${chip.count}` : ""}</span>
                     ))}
                   </div>
                   {day.entries.flatMap((entry) => entry.flags).slice(0, 1).map((flag) => <span key={flag} className="ftag">{flag}</span>)}
@@ -203,8 +203,8 @@ async function Sheet({
             {days.map((day) => (
               <p key={day.date}>
                 {weekdayShort(day.date)} {Number(day.date.slice(8))} · {day.paidLabel}
-                {day.entries.map((entry) => (
-                  <span key={entry.id} className="pchip" style={{ background: entry.projectColour, marginLeft: 6 }}>{entry.projectInitials}</span>
+                {projectChips(day.entries).map((chip) => (
+                  <span key={chip.id} className="pchip" style={{ background: chip.colour, marginLeft: 6 }}>{chip.initials}{chip.count > 1 ? ` ${chip.count}` : ""}</span>
                 ))}
               </p>
             ))}
@@ -234,6 +234,16 @@ async function Sheet({
       </div>
     </div>
   );
+}
+
+function projectChips(entries: { projectId: string; projectColour: string; projectInitials: string }[]) {
+  const grouped = new Map<string, { id: string; colour: string; initials: string; count: number }>();
+  for (const entry of entries) {
+    const current = grouped.get(entry.projectId) ?? { id: entry.projectId, colour: entry.projectColour, initials: entry.projectInitials, count: 0 };
+    current.count += 1;
+    grouped.set(entry.projectId, current);
+  }
+  return [...grouped.values()];
 }
 
 function initials(name: string) {

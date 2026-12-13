@@ -11,12 +11,12 @@ function Icon({ d }: { d: string }) {
 }
 
 const ICONS = {
-  work: "M6 4h12v16H6zM9 8h6M9 12h6M9 16h4",
-  projects: "M4 7h7v5H4zM13 7h7v5h-7zM4 14h7v5H4zM13 14h7v5h-7z",
+  work: "M3 6l1.5 1.5L8 4M3 13l1.5 1.5L8 11M3 20l1.5 1.5L8 18M12 6h9M12 13h9M12 20h9",
+  projects: "M7 4h5l2 2h7v12H7zM3 8v13h14",
   schedule: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4",
   hours: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18",
-  claims: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",
-  overview: "M4 16l5-5 3 3 7-8M4 20h16",
+  claims: "M5 2l3 2 4-2 4 2 3-2v20l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6M9 16h4",
+  overview: "M3 4h18v16H3zM3 10h18M10 10v10",
 };
 
 export function MainNav({

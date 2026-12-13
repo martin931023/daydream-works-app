@@ -202,6 +202,8 @@ test("data and files are still there after refresh and sign-in", async ({ page }
   await page.getByRole("button", { name: "Update progress" }).click();
   await page.getByTestId("update-note").fill(note);
   await page.getByTestId("update-submit").click();
+  // Reload only after the server has acknowledged the save.
+  await expect(page.getByText("Update posted.", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText(note)).toBeVisible();
 

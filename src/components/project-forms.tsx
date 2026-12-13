@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTaskRefresh } from "./task-refresh";
 import { FILE_TOO_LARGE_MESSAGE, MAX_FILE_LABEL, fileTooLarge } from "@/lib/files/limits";
 import { parseLatLng } from "@/lib/geo";
 import { PROJECT_COLOURS } from "@/lib/colour";
@@ -28,7 +29,6 @@ export function NewProjectForm({
   currentUserId: string;
   lockManager: boolean;
 }) {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   return (
@@ -53,7 +53,7 @@ export function NewProjectForm({
               teamMemberIds: form.getAll("teamMemberIds"),
             },
           });
-          router.push(`/projects/${data.id}`);
+          window.location.assign(`/projects/${data.id}`);
         } catch (err) {
           setError(err instanceof ApiError ? err.message : "Something went wrong.");
           setPending(false);
@@ -107,7 +107,7 @@ export function NewProjectForm({
 }
 
 export function NewTaskForm({ projectId, people, defaultReviewerId }: { projectId: string; people: Person[]; defaultReviewerId: string }) {
-  const router = useRouter();
+  const refresh = useTaskRefresh();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [review, setReview] = useState(false);
@@ -140,7 +140,7 @@ export function NewTaskForm({ projectId, people, defaultReviewerId }: { projectI
           });
           formEl.reset();
           setReview(false);
-          router.refresh();
+          refresh();
         } catch (err) {
           setError(err instanceof ApiError ? err.message : "Something went wrong.");
         } finally {

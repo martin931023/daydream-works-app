@@ -6,6 +6,7 @@ import { ApiError, send } from "./api";
 import { formatDistance } from "@/lib/geo";
 
 type ProjectOption = {
+  code?: string | null;
   id: string;
   name: string;
   colour: string;
@@ -66,7 +67,9 @@ export function ClockCard({
     setLive(open);
   }, [open]);
   const [sheet, setSheet] = useState(false);
-  const [projectId, setProjectId] = useState(suggestion?.id ?? projects[0]?.id ?? "");
+  const [projectId, setProjectId] = useState(
+    projects.find((option) => option.id === suggestion?.id)?.id ?? projects[0]?.id ?? "",
+  );
   const [note, setNote] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +81,7 @@ export function ClockCard({
     locationUnavailable: true,
   });
   const project = projects.find((item) => item.id === projectId) ?? null;
+  const [choosing, setChoosing] = useState(false);
 
   async function locate() {
     if (!navigator.geolocation) return { latitude: null, longitude: null, locationUnavailable: true };
@@ -95,8 +99,15 @@ export function ClockCard({
     setPending(true);
     const here = await locate();
     setPoint(here);
+    await previewSite(projectId, here);
+  }
+
+  async function previewSite(id: string, location: typeof point) {
+    setError(null);
+    setPending(true);
+    setPreview(null);
     try {
-      const result = await send("/api/clock/preview", { body: { projectId, ...here } });
+      const result = await send("/api/clock/preview", { body: { projectId: id, ...location } });
       setPreview({
         far: Boolean(result.far),
         distanceM: typeof result.distanceM === "number" ? result.distanceM : null,
@@ -104,6 +115,7 @@ export function ClockCard({
         managerName: String(result.managerName ?? "your project manager"),
         siteAddress: typeof result.siteAddress === "string" ? result.siteAddress : null,
       });
+      setProjectId(id);
       setSheet(true);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong.");
@@ -145,8 +157,9 @@ export function ClockCard({
   if (!projects.length && !live) return null;
 
   return (
+    <div className={live ? "attendance active-shift" : "attendance"}>
     <section className="clock-card" data-testid="clock-card">
-      {error ? <p className="banner error" role="alert">{error}</p> : null}
+      {error && !sheet ? <p className="banner error" role="alert">{error}</p> : null}
       {live ? (
         <>
           <div className="ck-top">
@@ -167,57 +180,57 @@ export function ClockCard({
       ) : (
         <>
           <div className="ck-top">
-            <span className="ck-k">Today on site</span>
-            {suggestion ? <span className="mini">From today’s task</span> : null}
+            <span className="ck-k">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="3" />
+              </svg>
+              Site attendance
+            </span>
+            {projects.length > 1 ? (
+              <button className="site-change" type="button" aria-expanded={choosing} disabled={pending} onClick={() => setChoosing(!choosing)}>
+                {choosing ? "Done" : "Change"}
+                <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none"><path d={choosing ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} /></svg>
+              </button>
+            ) : null}
           </div>
-          <h2>{suggestion ? suggestion.taskTitle : "Clock in"}</h2>
-          {suggestion ? (
-            <p className="where">
-              <span className="pchip" style={{ background: suggestion.colour }}>{suggestion.initials}</span>
-              {suggestion.name}
-            </p>
-          ) : (
-            <label className="field">
-              <span>Project</span>
-              <select aria-label="Project" value={projectId} onChange={(event) => setProjectId(event.target.value)}>
-                {projects.map((item) => (
-                  <option key={item.id} value={item.id}>{item.name}</option>
-                ))}
-              </select>
-            </label>
-          )}
-          {(suggestion?.siteAddress ?? project?.siteAddress) ? <p className="site">{suggestion?.siteAddress ?? project?.siteAddress}</p> : null}
-          <button type="button" className="ck-btn" data-testid="clock-in" disabled={pending || !projectId} onClick={openSheet}>Clock in</button>
-          <p className="ck-note">Your location is saved only when you clock in or out.</p>
+          <div className="site-choice">
+            {choosing || !project ? (
+              <label className="field">
+                <span>Project</span>
+                <select value={projectId} disabled={pending} onChange={(event) => { setProjectId(event.target.value); setReason(""); }}>
+                  {projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+              </label>
+            ) : (
+              <div className="attendance-name"><strong>{project.name}</strong>{project.code && <small>{project.code}</small>}</div>
+            )}
+            <button type="button" className="ck-btn" data-testid="clock-in" disabled={pending || !project} onClick={openSheet}>
+              {pending && !sheet ? "Checking…" : "Clock in"}
+            </button>
+          </div>
+          {choosing && project?.siteAddress && <p className="ck-note">{project.siteAddress}</p>}
         </>
       )}
       {sheet ? (
         <div className="sheet-wrap" role="dialog" aria-label="Clock in">
-          <button type="button" className="scrim" aria-label="Close" onClick={() => setSheet(false)} />
+          <button type="button" className="scrim" aria-label="Close" disabled={pending} onClick={() => setSheet(false)} />
           <div className="sheet">
             <div className="sh-head">
               <h2>Clock in</h2>
-              <button type="button" className="sh-x" onClick={() => setSheet(false)} aria-label="Close">×</button>
+              <button type="button" className="sh-x" disabled={pending} onClick={() => setSheet(false)} aria-label="Close">×</button>
             </div>
             <label className="field">
               <span>Project</span>
-              <select aria-label="Project" value={projectId} onChange={async (event) => {
-                const id = event.target.value;
-                setProjectId(id);
-                const result = await send("/api/clock/preview", { body: { projectId: id, ...point } });
-                setPreview({
-                  far: Boolean(result.far),
-                  distanceM: typeof result.distanceM === "number" ? result.distanceM : null,
-                  noLocation: Boolean(result.noLocation),
-                  managerName: String(result.managerName ?? "your project manager"),
-                  siteAddress: typeof result.siteAddress === "string" ? result.siteAddress : null,
-                });
+              <select aria-label="Project" value={projectId} disabled={pending} onChange={(event) => {
+                setReason("");
+                void previewSite(event.target.value, point);
               }}>
                 {projects.map((item) => (
                   <option key={item.id} value={item.id}>{item.name}</option>
                 ))}
               </select>
             </label>
+            {preview?.siteAddress && !preview.far && <p className="ck-note">{preview.siteAddress}</p>}
             {preview?.noLocation ? <p className="flagline" data-testid="no-location">No location. You can still clock in.</p> : null}
             {preview?.far ? (
               <p className="loc-warn" data-testid="far-warning">
@@ -235,14 +248,17 @@ export function ClockCard({
               <span>Note</span>
               <textarea value={note} onChange={(event) => setNote(event.target.value)} />
             </label>
-            <p className="ck-note">Your location is saved only when you clock in or out.</p>
+            <p className="ck-note">Clock-ins, breaks and clock-outs request location.</p>
             {preview?.far ? <p className="flagline">You can still clock in. This entry will be flagged for {preview.managerName}.</p> : null}
-            <button type="button" className="sh-btn" data-testid="clock-in-confirm" disabled={pending} onClick={submitIn}>
+            {error && <p className="banner error" role="alert">{error}</p>}
+            <button type="button" className="sh-btn" data-testid="clock-in-confirm" disabled={pending || !preview} onClick={submitIn}>
               {preview?.far ? "Clock in anyway" : "Clock in"}
             </button>
           </div>
         </div>
       ) : null}
     </section>
+    <p className="ck-note">Clock-ins, breaks and clock-outs request location.</p>
+    </div>
   );
 }

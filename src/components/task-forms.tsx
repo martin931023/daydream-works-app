@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTaskRefresh } from "./task-refresh";
 import { FILE_TOO_LARGE_MESSAGE, MAX_FILE_LABEL, fileTooLarge } from "@/lib/files/limits";
 import { ApiError, send } from "./api";
 import { rememberDone } from "./done-toast";
@@ -61,7 +61,7 @@ export function TaskActions({
   );
 }
 
-function SimpleButton({
+export function SimpleButton({
   url,
   label,
   testId,
@@ -76,7 +76,7 @@ function SimpleButton({
   doneTitle?: string;
   taskId?: string;
 }) {
-  const router = useRouter();
+  const refresh = useTaskRefresh();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
@@ -92,7 +92,7 @@ function SimpleButton({
           try {
             await send(url, { body: body ?? {} });
             if (doneTitle && taskId) rememberDone(taskId, doneTitle);
-            router.refresh();
+            refresh();
           } catch (err) {
             setError(err instanceof ApiError ? err.message : "Something went wrong.");
           } finally {
@@ -107,8 +107,8 @@ function SimpleButton({
   );
 }
 
-function UpdateForm({ taskId, reviewRequired }: { taskId: string; reviewRequired: boolean }) {
-  const router = useRouter();
+export function UpdateForm({ taskId, reviewRequired, compact = false }: { taskId: string; reviewRequired: boolean; compact?: boolean }) {
+  const refresh = useTaskRefresh();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -117,8 +117,12 @@ function UpdateForm({ taskId, reviewRequired }: { taskId: string; reviewRequired
     return (
       <span>
         {message ? <span className="banner success" role="status">{message}</span> : null}
-        <button type="button" className="btn btn-secondary" onClick={() => setOpen(true)}>
-          Update progress
+        <button type="button" className={compact ? "post-link" : "btn btn-secondary"} onClick={() => setOpen(true)}>
+          {compact ? <>Post update
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" aria-hidden="true">
+              <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" /><circle cx="12" cy="13" r="4" />
+            </svg>
+          </> : "Update progress"}
         </button>
       </span>
     );
@@ -148,7 +152,7 @@ function UpdateForm({ taskId, reviewRequired }: { taskId: string; reviewRequired
           await send(`/api/tasks/${taskId}/updates`, { body: data });
           setMessage("Update posted.");
           setOpen(false);
-          router.refresh();
+          refresh();
         } catch (err) {
           setError(err instanceof ApiError ? err.message : "Something went wrong.");
         } finally {
@@ -200,7 +204,7 @@ function UpdateForm({ taskId, reviewRequired }: { taskId: string; reviewRequired
 }
 
 function BlockerForm({ taskId }: { taskId: string }) {
-  const router = useRouter();
+  const refresh = useTaskRefresh();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -226,7 +230,7 @@ function BlockerForm({ taskId }: { taskId: string }) {
             body: { reason: form.get("reason"), helpFrom: form.get("helpFrom") || undefined },
           });
           setOpen(false);
-          router.refresh();
+          refresh();
         } catch (err) {
           setError(err instanceof ApiError ? err.message : "Something went wrong.");
           setPending(false);
@@ -254,7 +258,7 @@ function BlockerForm({ taskId }: { taskId: string }) {
 }
 
 function ResolveButton({ taskId, blockerId }: { taskId: string; blockerId: string }) {
-  const router = useRouter();
+  const refresh = useTaskRefresh();
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -275,7 +279,7 @@ function ResolveButton({ taskId, blockerId }: { taskId: string; blockerId: strin
           setError(null);
           try {
             await send(`/api/tasks/${taskId}/blockers/${blockerId}/resolve`, { body: { note } });
-            router.refresh();
+            refresh();
           } catch (err) {
             setError(err instanceof ApiError ? err.message : "Something went wrong.");
             setPending(false);
@@ -289,7 +293,7 @@ function ResolveButton({ taskId, blockerId }: { taskId: string; blockerId: strin
 }
 
 function ReviewForm({ taskId }: { taskId: string }) {
-  const router = useRouter();
+  const refresh = useTaskRefresh();
   const [comment, setComment] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -302,7 +306,7 @@ function ReviewForm({ taskId }: { taskId: string }) {
     setPending(true);
     try {
       await send(`/api/tasks/${taskId}/review`, { body: { decision, comment } });
-      router.refresh();
+      refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong.");
       setPending(false);
@@ -338,7 +342,7 @@ export function Checklist({
   items: { id: string; label: string; done: boolean }[];
   canToggle: boolean;
 }) {
-  const router = useRouter();
+  const refresh = useTaskRefresh();
   if (items.length === 0) return null;
   return (
     <section className="section">
@@ -353,7 +357,7 @@ export function Checklist({
                 disabled={!canToggle}
                 onChange={async (event) => {
                   await send(`/api/tasks/${taskId}/checklist/${item.id}`, { body: { done: event.target.checked } });
-                  router.refresh();
+                  refresh();
                 }}
               />
               <span style={{ textDecoration: item.done ? "line-through" : undefined }}>{item.label}</span>
@@ -388,7 +392,7 @@ export function TaskEditor({
   people: Person[];
   projectManagerId: string;
 }) {
-  const router = useRouter();
+  const refresh = useTaskRefresh();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [review, setReview] = useState(reviewRequired);
@@ -415,7 +419,7 @@ export function TaskEditor({
                 newChecklistItem: String(form.get("newChecklistItem") || "").trim() || undefined,
               },
             });
-            router.refresh();
+            refresh();
           } catch (err) {
             setError(err instanceof ApiError ? err.message : "Something went wrong.");
           } finally {
